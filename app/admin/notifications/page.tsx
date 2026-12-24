@@ -18,7 +18,7 @@ export default async function Notifications() {
       {rows.length > 0 && <ul className="card max-w-3xl divide-y divide-line">
         {rows.map((n) => (
           <li key={n.id} className="flex gap-3 px-4 py-3">
-            <span className={`mt-2 size-2 shrink-0 rounded-full ${n.readAt ? "" : "bg-ink"}`} aria-hidden="true" />
+            <span className={`mt-2 size-2 shrink-0 rounded-full ${n.readAt ? "" : "bg-gold"}`} aria-hidden="true" />
             <div className="min-w-0 flex-1"><p className="flex flex-wrap justify-between gap-x-4">{n.href ? <Link href={n.href} className="hover:underline hover:underline-offset-4">{n.title}</Link> : n.title}<span className="text-sm text-mute">{!n.readAt && <span className="sr-only">Unread, </span>}{dayTime(n.createdAt)}</span></p>
               <p className="text-sm break-words whitespace-pre-line text-soft">{n.body}</p>{n.sent?.includes("failed") && <p className="mt-1 text-sm break-words text-warn">{n.sent}</p>}</div>
           </li>

@@ -2,6 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
+import { Wordmark } from "@/components/wordmark";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { LinkPending } from "@/components/link-pending";
@@ -18,7 +19,7 @@ export function AdminNav({ groups, name, extra, children }: { groups: Group[]; n
   return (
     <aside style={{ viewTransitionName: "admin-nav" }} className="sticky top-0 z-30 flex flex-col border-line bg-deep max-lg:border-b lg:h-screen lg:border-r">
       <div className="flex h-14 shrink-0 items-center justify-between px-4 lg:px-5">
-        <Link href="/admin" className="font-medium" style={{ fontStretch: "116%" }}>Admin</Link>
+        <Link href="/admin" aria-label="Admin overview"><Wordmark text="Admin" /></Link>
         <button className="btn-quiet lg:hidden" aria-expanded={open} aria-controls="admin-nav" onClick={() => setOpen(!open)}>{open ? <X size={18} strokeWidth={1.5} aria-hidden="true" /> : <Menu size={18} strokeWidth={1.5} aria-hidden="true" />}Menu</button>
       </div>
       <div className={`${open ? "block" : "hidden"} shrink-0 px-3 pb-3 lg:block`}><Command pages={[...links, ...extra]} /></div>
@@ -31,7 +32,7 @@ export function AdminNav({ groups, name, extra, children }: { groups: Group[]; n
                 <li key={l.href}>
                   <Link href={l.href} onClick={() => setOpen(false)} aria-current={l.href === current ? "page" : undefined} className={`relative flex h-10 items-center gap-2.5 overflow-hidden rounded-lg px-3 text-sm transition-colors lg:h-8 ${l.href === current ? "bg-raised text-ink" : "text-soft hover:bg-raised/60 hover:text-ink"}`}>
                     <span className={l.href === current ? "text-ink" : "text-mute"}>{l.icon}</span>{l.label}
-                    {l.n > 0 && <span key={l.n} className="pop ml-auto grid h-5 min-w-5 place-items-center rounded-md bg-ink px-1 text-xs font-medium text-deep">{l.n}<span className="sr-only"> waiting</span></span>}
+                    {l.n > 0 && <span key={l.n} className="pop ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-semibold text-deep">{l.n}<span className="sr-only"> waiting</span></span>}
                     <LinkPending className="bottom-0" />
                   </Link>
                 </li>

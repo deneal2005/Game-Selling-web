@@ -33,13 +33,13 @@ export function CheckoutForm({ ids, subtotal, emi, user, minutes, children }: {
         </section>
         <fieldset className="grid gap-3">
           <legend className="mb-3 text-xl" style={{ fontStretch: "116%" }}>How to pay</legend>
-          <label className="card flex items-start gap-3 p-4 has-checked:border-ink">
+          <label className="card flex items-start gap-3 p-4 has-checked:border-gold has-checked:bg-gold/5">
             <input type="radio" name="plan" value="full" checked={plan === "full"} onChange={() => setPlan("full")} className="mt-0.5" />
             <span className="flex-1">Pay in full<span className="block text-sm text-mute">UPI, card, net banking or wallet</span></span>
             <span>{rupees(subtotal)}</span>
           </label>
           {emi && (
-            <label className="card flex items-start gap-3 p-4 has-checked:border-ink">
+            <label className="card flex items-start gap-3 p-4 has-checked:border-gold has-checked:bg-gold/5">
               <input type="radio" name="plan" value="emi" checked={plan === "emi"} onChange={() => setPlan("emi")} className="mt-0.5" />
               <span className="flex-1">{emi.amounts.length} monthly installments
                 <span className="block text-sm text-mute">{rupees(emi.total)} in total{emi.fee ? `, including a ${rupees(emi.fee)} fee` : ", no extra fee"}. You get the login after {emi.delivery === "after_first" ? "the first installment" : "the last installment"}.</span>
@@ -50,7 +50,7 @@ export function CheckoutForm({ ids, subtotal, emi, user, minutes, children }: {
         </fieldset>
       </div>
 
-      <aside className="card grid content-start gap-4 self-start p-5 lg:sticky lg:top-24">
+      <aside className="card grid content-start gap-4 self-start p-5 lg:sticky lg:top-28">
         <h2 className="text-lg">Summary</h2>
         {!useEmi && (
           <div className="grid gap-1.5">
@@ -67,7 +67,7 @@ export function CheckoutForm({ ids, subtotal, emi, user, minutes, children }: {
           <div className="flex justify-between"><dt className="text-soft">Accounts</dt><dd>{rupees(subtotal)}</dd></div>
           {discount > 0 && <div className="flex justify-between"><dt className="text-soft">Coupon</dt><dd>−{rupees(discount)}</dd></div>}
           {useEmi && emi.fee > 0 && <div className="flex justify-between"><dt className="text-soft">Installment fee</dt><dd>{rupees(emi.fee)}</dd></div>}
-          <div className="flex items-baseline justify-between pt-1"><dt>Total</dt><dd className="text-xl font-medium">{rupees(total)}</dd></div>
+          <div className="flex items-baseline justify-between pt-1"><dt>Total</dt><dd className="text-2xl font-semibold">{rupees(total)}</dd></div>
           {useEmi && <div className="flex justify-between"><dt className="text-soft">Due today</dt><dd>{rupees(now)}</dd></div>}
         </dl>
         <label className="flex items-start gap-3 text-sm leading-5 text-soft">

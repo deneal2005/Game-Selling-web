@@ -25,7 +25,7 @@ export default async function PayPage({ params }: PageProps<"/pay/[number]">) {
     <div className="wrap max-w-lg pt-8 lg:pt-16">
       <div className="card p-6">
         <p className="text-sm text-mute">Order {number}</p>
-        <h1 className="mt-1 text-2xl">{parts > 1 ? `Installment ${payment.seq} of ${parts}` : "Payment"}</h1>
+        <h1 className="display mt-2 text-3xl">{parts > 1 ? `Installment ${payment.seq} of ${parts}` : "Payment"}</h1>
         <p className="mt-6 text-4xl leading-none font-medium">{rupees(payment.amount)}</p>
         {order.status === "pending_payment" && <p className="mt-3 text-sm text-soft">Held for you until {order.expiresAt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST</p>}
         <div className="mt-6">

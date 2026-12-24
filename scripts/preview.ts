@@ -42,6 +42,7 @@ try {
   put(".nojekyll", ""); // GitHub would otherwise drop the _next folder
   // shortcut: uploaded screenshots are not copied, sample accounts have none
   cpSync(".next/static", "docs/_next/static", { recursive: true });
+  cpSync("public", "docs", { recursive: true });
   console.log(`${seen.size} pages in docs/`);
 } finally {
   server.kill();

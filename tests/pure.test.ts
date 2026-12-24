@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseCsv, toCsv } from "../lib/csv";
 import { addMonths, couponDiscount, emiPlan, marginPercent, priceForMargin, profit } from "../lib/money";
-import { packMosaic } from "../lib/tiers";
+import { relic, tierRows, topTier } from "../lib/tiers";
 
 process.env.CREDENTIALS_KEY = Buffer.alloc(32, 7).toString("base64");
 
@@ -41,21 +41,14 @@ test("csv round trip, quotes and formula cells", () => {
   assert.equal(toCsv(["a", "b"], [["=1+1", -5]]), "a,b\r\n'=1+1,-5");
 });
 
-test("mosaic draws exactly one tile per skin without overlaps", () => {
-  const tiers = { legend: 3, collector: 7, epic: 40, special: 61, elite: 80 };
-  const m = packMosaic(tiers, 240, 1.6);
-  assert.equal(m.gems.filter((g) => g.tier === "legend").length, 3);
-  assert.equal(m.gems.length + m.runs.reduce((s, r) => s + r.w, 0), 240);
-  const seen = new Set<string>();
-  const cover = (x: number, y: number, w: number, h: number) => {
-    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
-      assert.ok(i < m.cols && !seen.has(`${i},${j}`));
-      seen.add(`${i},${j}`);
-    }
-  };
-  m.gems.forEach((g) => cover(g.x, g.y, g.size, g.size));
-  m.runs.forEach((r) => cover(r.x, r.y, r.w, 1));
-  assert.doesNotThrow(() => packMosaic({}, 0, 1.6));
+test("tier rows add up to every skin, and art follows the tier an account is known for", () => {
+  const rows = tierRows({ legend: 3, epic: 40, elite: 80 }, 240);
+  assert.deepEqual(rows.map((r) => [r.key, r.n]), [["legend", 3], ["epic", 40], ["elite", 80], ["other", 117]]);
+  assert.equal(topTier({ legend: 1, collector: 3, elite: 9 }), "collector");
+  assert.equal(topTier({ legend: 0, collector: 1 }), "collector");
+  assert.equal(topTier({}), "other");
+  assert.equal(relic({ slug: "a", tiers: { epic: 1 } }), relic({ slug: "a", tiers: { epic: 1 } }));
+  assert.match(relic({ slug: "a", tiers: { epic: 1 } }), /^\/art\/epic-(sword|shield|daggers|staff|bow)\.webp$/);
 });
 
 test("credentials: round trip, bound to their row, tamper evident", async () => {

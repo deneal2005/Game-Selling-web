@@ -4,6 +4,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { accounts, categories, db, images, reviews, users } from "./db";
 import { releaseExpired } from "./orders";
+import { TIERS, type TierKey } from "./tiers";
 
 /**
  * Everything customers can read about stock. This file must never touch account_private,
@@ -40,6 +41,7 @@ export const filterSchema = z.object({
   min: num, max: num, skins: num,
   skin: list, tag: list, rank: list,
   category: z.string().max(80).catch(""),
+  tier: z.enum(TIERS.map((t) => t.key) as [TierKey]).optional().catch(undefined),
   rare: z.literal("1").optional().catch(undefined),
   emi: z.literal("1").optional().catch(undefined),
   sort: z.enum(Object.keys(SORTS) as [keyof typeof SORTS]).catch("new"),
@@ -47,6 +49,14 @@ export const filterSchema = z.object({
 });
 export type Filters = z.infer<typeof filterSchema>;
 export const PAGE_SIZE = 24;
+
+const has = (t: TierKey) => sql<boolean>`(${accounts.tiers} ->> ${t})::int > 0`;
+
+/** How many accounts for sale have at least one skin of each tier. */
+export async function tierCounts() {
+  const [row] = await db.select(Object.fromEntries(TIERS.map((t) => [t.key, sql<number>`count(*) filter (where ${has(t.key)})`.mapWith(Number)])) as Record<TierKey, SQL<number>>).from(accounts).where(eq(accounts.status, "available"));
+  return row;
+}
 
 export async function searchAccounts(f: Filters) {
   await releaseExpired();
@@ -60,6 +70,7 @@ export async function searchAccounts(f: Filters) {
     f.tag.length ? arrayOverlaps(accounts.tags, f.tag) : undefined,
     f.rank.length ? inArray(accounts.rank, f.rank) : undefined,
     f.category ? eq(categories.slug, f.category) : undefined,
+    f.tier ? has(f.tier) : undefined,
     f.rare ? sql`cardinality(${accounts.rareSkins}) > 0` : undefined,
     f.emi ? eq(accounts.emiEnabled, true) : undefined,
   ];

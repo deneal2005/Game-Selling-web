@@ -26,7 +26,7 @@ export default async function Dashboard() {
   return (
     <div className="wrap pt-8 lg:pt-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">My orders</h1>
+        <h1 className="display text-4xl lg:text-5xl">My orders</h1>
         <div className="flex gap-2">
           {user.role !== "customer" && <Link href="/admin" className="btn-side btn-sm">Admin</Link>}
           <form action={logout}><button className="btn-quiet btn-sm">Sign out</button></form>
@@ -43,7 +43,7 @@ export default async function Dashboard() {
                     <p className="text-sm text-mute">{o.number}, {day(o.createdAt)}</p>
                   </div>
                   <span className="text-sm text-soft"><Status value={o.status} label={ORDER_STATUS[o.status]} /></span>
-                  <span className="ml-auto font-medium">{rupees(o.total)}</span>
+                  <span className="ml-auto text-lg font-semibold">{rupees(o.total)}</span>
                 </li>
               ))}
             </ul>

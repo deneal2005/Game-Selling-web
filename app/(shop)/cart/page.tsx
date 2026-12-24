@@ -15,7 +15,7 @@ export default async function CartPage() {
   const ready = items.filter((a) => a.status === "available");
   return (
     <div className="wrap max-w-4xl pt-8 lg:pt-12">
-      <h1 className="mb-6 text-3xl">Cart</h1>
+      <h1 className="display mb-6 text-4xl lg:text-6xl">Cart</h1>
       {!items.length ? (
         <Empty title="Nothing in here yet"><p>Accounts are one of a kind. Adding one to the cart does not hold it, checkout does.</p><Link href="/accounts" className="btn-main mt-4">Browse accounts</Link></Empty>
       ) : (

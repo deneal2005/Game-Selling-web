@@ -31,7 +31,7 @@ export function StockForm({ categories, emiReady, now }: { categories: { id: num
         <Field label="Heroes" name="heroCount" {...num} defaultValue={a?.heroCount ?? ""} />
         <Field label="Account level" name="accountLevel" {...num} defaultValue={a?.accountLevel ?? ""} />
         <Field label="Login type" name="bindInfo" defaultValue={a?.bindInfo} placeholder="Moonton account, email can be changed" />
-        <fieldset className="sm:col-span-full"><legend className="text-sm text-soft">Skins by tier, used to draw the skin mosaic</legend>
+        <fieldset className="sm:col-span-full"><legend className="text-sm text-soft">Skins by tier. Without a screenshot, the artwork takes its colour from these.</legend>
           <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {TIERS.map((t) => (
               <label key={t.key} className="grid gap-1.5 text-sm text-soft"><span className="flex items-center gap-2"><svg className="size-3.5" aria-hidden="true" style={{ color: `var(--color-${t.key})` }}><use href="#gem" /></svg>{t.label}</span><input className="field" name={t.key} {...num} defaultValue={a?.tiers[t.key] ?? ""} /></label>

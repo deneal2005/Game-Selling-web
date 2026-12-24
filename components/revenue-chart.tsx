@@ -29,7 +29,7 @@ export function RevenueChart({ data }: { data: { day: string; amount: number }[]
           <div className="absolute inset-0 flex items-stretch">
             {data.map((d, i) => (
               <button key={d.day} type="button" aria-label={`${label(d.day)}: ${rupees(d.amount)}`} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)} onBlur={() => setAt(null)} className="flex min-w-0 flex-1 cursor-default items-end px-px focus-visible:outline-offset-0">
-                <span className={`grow-bar mx-auto w-full max-w-6 rounded-t transition-colors ${i === on ? "bg-ink" : "bg-other"}`} style={{ "--i": i, height: `${(d.amount / max) * 100}%`, minHeight: d.amount ? 2 : 0 } as CSSProperties} />
+                <span className={`grow-bar mx-auto w-full max-w-6 rounded-t transition-colors ${i === on ? "bg-gold" : "bg-gold/55"}`} style={{ "--i": i, height: `${(d.amount / max) * 100}%`, minHeight: d.amount ? 2 : 0 } as CSSProperties} />
               </button>
             ))}
           </div>

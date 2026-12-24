@@ -21,7 +21,7 @@ export default async function Analytics({ searchParams }: PageProps<"/admin/anal
         <section className="card min-w-0 p-4 sm:p-6"><p className="mb-4 text-[28px] leading-none font-medium">{rupees(total)}</p><RevenueChart key={days} data={daily} /></section>
         <section className="card p-4 sm:p-6"><h2 className="text-lg">Sold by category</h2><p className="mt-1 text-sm text-mute">All time, at list price</p>
           <ul className="mt-5 grid gap-4 text-sm">{cats.map((c, i) => (
-            <li key={c.name}><div className="flex justify-between gap-3"><span>{c.name}</span><span>{rupees(c.revenue)}</span></div><div className="mt-1.5 h-1.5 rounded-sm bg-raised"><div className={`h-full rounded-sm ${i === 0 && c.revenue ? "bg-ink" : "bg-other"}`} style={{ width: `${(c.revenue / top) * 100}%` }} /></div></li>
+            <li key={c.name}><div className="flex justify-between gap-3"><span>{c.name}</span><span>{rupees(c.revenue)}</span></div><div className="mt-1.5 h-1.5 rounded-sm bg-raised"><div className={`h-full rounded-sm ${i === 0 && c.revenue ? "bg-gold" : "bg-other"}`} style={{ width: `${(c.revenue / top) * 100}%` }} /></div></li>
           ))}</ul>
           {!cats.length && <p className="mt-4 text-sm text-mute">No stock yet</p>}
         </section>
