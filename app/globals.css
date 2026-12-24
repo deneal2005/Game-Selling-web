@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-deep: #0d0e10;
+  --color-page: #121315;
+  --color-card: #17181b;
+  --color-raised: #212327;
+  --color-hover: #2a2c31;
+  --color-line: rgb(236 237 239 / 0.09);
+  --color-edge: rgb(236 237 239 / 0.2);
+  --color-ink: #ecedef;
+  --color-soft: #a8abb2;
+  --color-mute: #8a8d95;
+  --color-good: #4cc38a;
+  --color-bad: #f0696d;
+  --color-warn: #d9a441;
+
+  /* Rarity. These five are the only decorative colours in the shop, checked for colour blindness on the card surface. */
+  --color-legend: #c98f1a;
+  --color-collector: #d04a2b;
+  --color-epic: #d873b4;
+  --color-special: #2f6fce;
+  --color-elite: #2fa37c;
+  --color-other: #4b4e56;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { color-scheme: dark; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-page text-ink text-[15px] leading-6; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { @apply font-medium text-balance; }
+  h1, h2 { font-stretch: 116%; letter-spacing: -0.01em; }
+  button, summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  ::selection { background: rgb(236 237 239 / 0.22); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); width: 18px; height: 18px; flex: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .btn-main, .btn-side, .btn-quiet, .btn-bad { @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
+  .btn-main { @apply bg-ink text-deep hover:bg-white; }
+  .btn-side { @apply border border-line bg-raised text-ink hover:bg-hover; }
+  .btn-quiet { @apply text-soft hover:bg-raised hover:text-ink; }
+  .btn-bad { @apply border border-line bg-raised text-bad hover:bg-hover; }
+  .btn-sm { @apply h-9 px-3 text-sm; }
+  /* 16px text stops iOS from zooming into the field */
+  .field { @apply h-11 w-full rounded-lg border border-edge bg-deep px-3 text-base text-ink placeholder:text-mute sm:text-[15px]; }
+  textarea.field { @apply h-auto min-h-24 py-2.5; }
+  select.field { @apply pr-8; }
+  .card { @apply rounded-xl border border-line bg-card; }
+  .wrap { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8; }
+  .link { @apply text-ink underline decoration-edge underline-offset-4 hover:decoration-ink; }
+  .prose-shop { @apply max-w-[68ch] text-soft; }
+  .prose-shop h2 { @apply mt-10 mb-3 text-xl text-ink; }
+  .prose-shop p { @apply mt-3; }
+  .prose-shop ul { @apply mt-3 list-disc space-y-2 pl-5; }
+  .tbl { @apply w-full text-left text-sm; }
+  .tbl th { @apply border-b border-line px-4 py-3 font-normal whitespace-nowrap text-mute; }
+  .tbl td { @apply border-b border-line px-4 py-3 align-middle; }
+  .tbl tbody tr:last-child td { @apply border-b-0; }
+  .tbl tbody tr { @apply transition-colors hover:bg-raised/50; }
+}
+
+/* Pointing at a tier in the legend dims every other tier in the mosaic it belongs to. */
+.mosaic-scope [data-tile] { transition: opacity 180ms var(--ease-out); }
+.mosaic-scope:has([data-pick="legend"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="legend"]),
+.mosaic-scope:has([data-pick="collector"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="collector"]),
+.mosaic-scope:has([data-pick="epic"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="epic"]),
+.mosaic-scope:has([data-pick="special"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="special"]),
+.mosaic-scope:has([data-pick="elite"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="elite"]),
+.mosaic-scope:has([data-pick="other"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="other"]) { opacity: 0.18; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.rise { animation: rise 420ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
