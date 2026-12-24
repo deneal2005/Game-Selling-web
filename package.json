@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --env-file=.env --conditions=react-server --import tsx scripts/seed.ts",
+    "preview": "node --env-file=.env --import tsx scripts/preview.ts",
     "admin": "node --env-file=.env --conditions=react-server --import tsx scripts/admin.ts"
   },
   "dependencies": {
