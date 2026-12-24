@@ -4,12 +4,12 @@ import { dirname } from "node:path";
 
 /**
  * Writes a look-only copy of the shop to docs/, for GitHub Pages or any static host. No cart, sign-in, payment or admin.
- *   npm run preview -- https://name.github.io/repository
+ *   npm run preview -- https://name.github.io/repository/docs
  * Use a database that holds only sample accounts: npm run db:seed -- --demo
  */
 const site = new URL(process.argv[2] ?? "");
 const base = site.pathname.replace(/\/$/, "");
-if (!base) throw new Error("Give the full address, such as https://name.github.io/repository");
+if (!base) throw new Error("Give the full address, such as https://name.github.io/repository/docs");
 const env = { ...process.env, PREVIEW_PATH: base, SITE_URL: site.origin + base };
 const origin = "http://localhost:3210";
 
