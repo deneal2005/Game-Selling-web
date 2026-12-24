@@ -10,7 +10,7 @@ export default async function Contact() {
   const [user, s] = await Promise.all([getUser(), getSettings()]);
   return (
     <div className="wrap max-w-xl pt-8 lg:pt-16">
-      <h1 className="text-3xl lg:text-4xl">Contact support</h1>
+      <h1 className="display text-4xl lg:text-5xl">Contact support</h1>
       <p className="mt-3 text-soft">Include your order number if you have one. We never ask for your password.</p>
       {(s.whatsapp || s.supportEmail) && (
         <div className="mt-6 flex flex-wrap items-center gap-4">

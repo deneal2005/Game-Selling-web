@@ -1,10 +1,10 @@
 /** Skin tiers from rarest to most common. Colour in this shop only ever means one of these. */
 export const TIERS = [
-  { key: "legend", label: "Legend", size: 3 },
-  { key: "collector", label: "Collector", size: 2 },
-  { key: "epic", label: "Epic", size: 1 },
-  { key: "special", label: "Special", size: 1 },
-  { key: "elite", label: "Elite", size: 1 },
+  { key: "legend", label: "Legend" },
+  { key: "collector", label: "Collector" },
+  { key: "epic", label: "Epic" },
+  { key: "special", label: "Special" },
+  { key: "elite", label: "Elite" },
 ] as const;
 export type TierKey = (typeof TIERS)[number]["key"];
 export type TierCounts = Partial<Record<TierKey, number>>;
@@ -13,37 +13,23 @@ export const RANKS = [
   "Warrior", "Elite", "Master", "Grandmaster", "Epic", "Legend", "Mythic", "Mythical Honor", "Mythical Glory", "Mythical Immortal",
 ] as const;
 
-type Placed = { tier: TierKey | "other"; x: number; y: number; size: number };
+const RELICS = ["sword", "shield", "daggers", "staff", "bow"] as const;
+const hash = (s: string) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 
-/**
- * Packs one tile per skin into a grid, rarest first, with rarer skins taking bigger tiles.
- * Unit tiles are merged into horizontal runs so a 500 skin account stays a small SVG.
- */
-export function packMosaic(tiers: TierCounts, totalSkins: number, aspect: number) {
-  const known = TIERS.map((t) => ({ ...t, n: Math.max(0, tiers[t.key] ?? 0) }));
-  const other = Math.max(0, totalSkins - known.reduce((s, t) => s + t.n, 0));
-  const area = known.reduce((s, t) => s + t.n * t.size * t.size, 0) + other;
-  const cols = Math.max(6, Math.ceil(Math.sqrt(Math.max(area, 1) * aspect)));
-  const taken: boolean[][] = [];
-  const free = (x: number, y: number, s: number) => {
-    if (x + s > cols) return false;
-    for (let j = y; j < y + s; j++) for (let i = x; i < x + s; i++) if (taken[j]?.[i]) return false;
-    return true;
-  };
-  const gems: Placed[] = [];
-  const runs: { tier: Placed["tier"]; x: number; y: number; w: number }[] = [];
-  for (const { key, size, n } of [...known, { key: "other" as const, size: 1, n: other }]) {
-    let x = 0, y = 0;
-    for (let k = 0; k < n; k++) {
-      while (!free(x, y, size)) if (++x >= cols) { x = 0; y++; }
-      for (let j = y; j < y + size; j++) for (let i = x; i < x + size; i++) (taken[j] ??= [])[i] = true;
-      if (size > 1) gems.push({ tier: key, x, y, size });
-      else {
-        const last = runs.at(-1);
-        if (last && last.tier === key && last.y === y && last.x + last.w === x) last.w++;
-        else runs.push({ tier: key, x, y, w: 1 });
-      }
-    }
-  }
-  return { cols, rows: Math.max(taken.length, 1), gems, runs };
+/** The tier an account is known for, which is the rarest one with three skins or more in it. */
+export const topTier = (tiers: TierCounts): TierKey | "other" => (TIERS.find((t) => tiers[t.key]! >= 3) ?? TIERS.find((t) => tiers[t.key]))?.key ?? "other";
+
+/** Art for an account without a screenshot. The material is the tier it is known for, the weapon stays the same for each account. */
+export const relic = (a: { slug: string; tiers: TierCounts }) => relicSrc(topTier(a.tiers), hash(a.slug));
+export const relicSrc = (tier: TierKey | "other", n: number) => `${process.env.BASE ?? ""}/art/${tier}-${RELICS[n % RELICS.length]}.webp`;
+
+/** Counts per tier, rarest first, with whatever the tiers do not cover at the end. */
+export function tierRows(tiers: TierCounts, total: number) {
+  const known = TIERS.filter((t) => tiers[t.key]).map((t) => ({ key: t.key as TierKey | "other", label: t.label as string, n: tiers[t.key]! }));
+  const rest = total - known.reduce((s, t) => s + t.n, 0);
+  return rest > 0 ? [...known, { key: "other" as const, label: known.length ? "Other" : "Tier not listed", n: rest }] : known;
 }
+export const tierSummary = (tiers: TierCounts, total: number) => {
+  const known = tierRows(tiers, total).filter((t) => t.key !== "other").map((t) => `${t.n} ${t.label}`);
+  return `${total} skins${known.length ? `: ${known.join(", ")}` : ""}`;
+};

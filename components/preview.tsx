@@ -27,6 +27,8 @@ const boot = `function (base) {
     window.dispatchEvent(new CustomEvent("toast", { detail: { text: "This part works on the full site" } }));
   }
   window.addEventListener("submit", stop, true);
+  // Live search and filters need the server too. Search waits for a pause, so say it once.
+  window.addEventListener("input", function (e) { if (e.target.type === "search") { e.stopImmediatePropagation(); clearTimeout(window.t); window.t = setTimeout(function () { stop(e); }, 700); } }, true);
   window.addEventListener("click", function (e) {
     var a = e.target.closest("a[href]");
     if (!a || a.origin !== location.origin) return;

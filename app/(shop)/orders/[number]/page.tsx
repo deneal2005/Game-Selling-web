@@ -36,7 +36,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
   return (
     <div className="wrap max-w-4xl pt-8 lg:pt-12">
       <Link href="/dashboard" className="text-sm text-mute hover:text-ink">My orders</Link>
-      <h1 className="mt-2 text-3xl">Order {number}</h1>
+      <h1 className="mt-3 display text-[30px] whitespace-nowrap lg:text-5xl">Order {number}</h1>
       <p className="mt-2 text-soft"><Status value={o.status} label={ORDER_STATUS[o.status]} /></p>
       {(await searchParams).paid && pays[0].paidAt && live && !o.deliveredAt && <p role="status" className="card rise mt-6 flex items-center gap-4 p-4 sm:p-5"><svg viewBox="0 0 40 40" className="size-10 shrink-0 text-good" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path className="draw" pathLength={1} d="M12 2h16l10 10v16L28 38H12L2 28V12Z" /><path className="draw" style={{ animationDelay: "620ms" }} pathLength={1} d="m13 20.5 5 5 9.5-10.5" /></svg><span>Payment received<span className="block text-sm text-soft">We will message you as soon as the login is here.</span></span></p>}
 
@@ -46,7 +46,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
         <ol className="card mt-6 grid gap-4 p-5 sm:grid-cols-4">
           {steps.map(([label, at, done]) => (
             <li key={label} className={`flex gap-3 text-sm sm:flex-col ${done ? "" : "text-mute"}`}>
-              <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-md ${done ? "bg-ink text-deep" : "border border-edge"}`}>{done && <Check size={16} strokeWidth={1.5} />}</span>
+              <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full ${done ? "bg-good text-deep" : "border border-edge"}`}>{done && <Check size={16} strokeWidth={1.5} />}</span>
               <span>{label}<span className="sr-only">{done ? ", done" : ", not yet"}</span>{at && <span className="block text-mute">{dayTime(at)}</span>}</span>
             </li>
           ))}

@@ -3,8 +3,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { Head, Pager, pageOf, Table, Tabs } from "@/components/admin";
 import { AutoSelect } from "@/components/auto-select";
-import { Mosaic } from "@/components/mosaic";
-import Image from "next/image";
+import { Art } from "@/components/art";
 import { requireStaff } from "@/lib/auth";
 import { listCategories } from "@/lib/catalog";
 import { accountPrivate, accounts, categories, db } from "@/lib/db";
@@ -35,7 +34,7 @@ export default async function Inventory({ searchParams }: PageProps<"/admin/inve
     status ? eq(accounts.status, status) : undefined,
   );
   const [rows, [{ n }], counts, cats] = await Promise.all([
-    db.select({ id: accounts.id, title: accounts.title, price: accounts.price, status: accounts.status, category: categories.name, stockNo: accountPrivate.stockNo, cost: accountPrivate.cost, creds: accountPrivate.credentialsEnc, rank: accounts.rank, totalSkins: accounts.totalSkins, tiers: accounts.tiers, cover: sql<string | null>`(select i.id from images i where i.account_id = ${accounts.id} order by i.position limit 1)` })
+    db.select({ id: accounts.id, slug: accounts.slug, title: accounts.title, price: accounts.price, status: accounts.status, category: categories.name, stockNo: accountPrivate.stockNo, cost: accountPrivate.cost, creds: accountPrivate.credentialsEnc, rank: accounts.rank, totalSkins: accounts.totalSkins, tiers: accounts.tiers, cover: sql<string | null>`(select i.id from images i where i.account_id = ${accounts.id} order by i.position limit 1)` })
       .from(accounts).innerJoin(accountPrivate, eq(accountPrivate.accountId, accounts.id)).innerJoin(categories, eq(categories.id, accounts.categoryId))
       .where(where).orderBy(desc(accountPrivate.stockNo)).limit(SIZE).offset((page - 1) * SIZE),
     db.select({ n: count() }).from(accounts).innerJoin(accountPrivate, eq(accountPrivate.accountId, accounts.id)).innerJoin(categories, eq(categories.id, accounts.categoryId)).where(where),
@@ -60,7 +59,7 @@ export default async function Inventory({ searchParams }: PageProps<"/admin/inve
         empty="No stock matches"
         rows={rows.map((r) => ({ key: r.id, cells: [
           <span key="s" className="whitespace-nowrap text-soft">{stockId(r.stockNo)}</span>,
-          <span key="a" className="relative grid aspect-[16/10] w-16 place-items-center overflow-hidden rounded-md bg-deep">{r.cover ? <Image src={`/img/${r.cover}`} alt="" fill sizes="64px" className="object-cover" /> : <Mosaic tiers={r.tiers} total={r.totalSkins} className="max-h-full w-full p-0.5" />}</span>,
+          <span key="a" className="art block h-12 w-10 rounded-lg"><Art a={r} sizes="48px" /></span>,
           <Link key="t" href={`/admin/inventory/${r.id}`} className="row-link block min-w-48">{r.title}<span className="block text-xs text-mute">{r.rank}, {r.totalSkins} skins</span></Link>,
           <span key="c" className="whitespace-nowrap text-soft">{r.category}</span>,
           rupees(r.cost), rupees(r.price),

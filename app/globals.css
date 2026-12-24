@@ -4,27 +4,29 @@
   --color-*: initial;
   --color-black: #000;
   --color-white: #fff;
-  --color-deep: #0d0e10;
-  --color-page: #121315;
-  --color-card: #17181b;
-  --color-raised: #212327;
-  --color-hover: #2a2c31;
-  --color-line: rgb(236 237 239 / 0.09);
-  --color-edge: rgb(236 237 239 / 0.2);
-  --color-ink: #ecedef;
-  --color-soft: #a8abb2;
-  --color-mute: #8a8d95;
+  --color-deep: #050609;
+  --color-page: #08090e;
+  --color-card: #10131a;
+  --color-raised: #191d27;
+  --color-hover: #232836;
+  --color-line: rgb(226 232 248 / 0.09);
+  --color-edge: rgb(226 232 248 / 0.2);
+  --color-ink: #f4f5f8;
+  --color-soft: #aeb4c2;
+  --color-mute: #868d9d;
+  --color-gold: #ffc53d;
+  --color-gold-hot: #ffd566;
   --color-good: #4cc38a;
   --color-bad: #f0696d;
   --color-warn: #d9a441;
 
-  /* Rarity. These five are the only decorative colours in the shop, checked for colour blindness on the card surface. */
+  /* Rarity, checked for colour blindness on the card surface. The art uses the same five. */
   --color-legend: #c98f1a;
-  --color-collector: #d04a2b;
-  --color-epic: #d873b4;
-  --color-special: #2f6fce;
-  --color-elite: #2fa37c;
-  --color-other: #4b4e56;
+  --color-collector: #dd432c;
+  --color-epic: #dd6ccb;
+  --color-special: #2a68d4;
+  --color-elite: #21a37a;
+  --color-other: #4d5464;
 
   --font-sans: var(--font-archivo), system-ui, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -35,29 +37,33 @@
 @layer base {
   html { color-scheme: dark; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
   body { @apply bg-page text-ink text-[15px] leading-6; font-variant-numeric: tabular-nums; }
-  h1, h2, h3 { @apply font-medium text-balance; }
-  h1, h2 { font-stretch: 116%; letter-spacing: -0.01em; }
+  h1, h2, h3 { @apply font-semibold text-balance; }
+  h1, h2 { font-stretch: 118%; letter-spacing: -0.02em; }
   button, summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
   ::selection { background: rgb(236 237 239 / 0.22); }
-  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); width: 18px; height: 18px; flex: none; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-gold); width: 18px; height: 18px; flex: none; }
   summary::-webkit-details-marker { display: none; }
 }
 
 @layer components {
-  .btn-main, .btn-side, .btn-quiet, .btn-bad { @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
-  .btn-main { @apply bg-ink text-deep hover:bg-white; }
+  .btn-main, .btn-side, .btn-quiet, .btn-bad, .btn-glass { @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,border-color,transform] active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
+  .btn-main { @apply bg-gold text-deep hover:bg-gold-hot; }
   .btn-side { @apply border border-line bg-raised text-ink hover:bg-hover; }
+  .btn-glass { @apply border border-white/15 bg-white/10 text-ink backdrop-blur-md hover:bg-white/20; }
   .btn-quiet { @apply text-soft hover:bg-raised hover:text-ink; }
   .btn-bad { @apply border border-line bg-raised text-bad hover:bg-hover; }
-  .btn-sm { @apply h-9 px-3 text-sm; }
+  .btn-sm { @apply h-9 rounded-[10px] px-3 text-sm; }
   /* 16px text stops iOS from zooming into the field */
-  .field { @apply h-11 w-full rounded-lg border border-edge bg-deep px-3 text-base text-ink placeholder:text-mute sm:text-[15px]; }
+  .field { @apply h-11 w-full rounded-xl border border-edge bg-deep px-3 text-base text-ink placeholder:text-mute sm:text-[15px]; }
   textarea.field { @apply h-auto min-h-24 py-2.5; }
   select.field { @apply pr-8; }
-  .card { @apply rounded-xl border border-line bg-card; }
-  .wrap { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8; }
+  .card { @apply rounded-2xl border border-line bg-card; }
+  .wrap { @apply mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8; }
+  /* Big type. Wide, heavy and tight, for headlines and totals only. */
+  .display { font-weight: 800; font-stretch: 125%; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; }
+  .chip { @apply inline-flex h-7 items-center gap-1.5 rounded-full border border-white/12 bg-deep/70 px-2.5 text-xs font-medium whitespace-nowrap text-ink; }
   .link { @apply text-ink underline decoration-edge underline-offset-4 hover:decoration-ink; }
   .prose-shop { @apply max-w-[68ch] text-soft; }
   .prose-shop h2 { @apply mt-10 mb-3 text-xl text-ink; }
@@ -69,15 +75,6 @@
   .tbl tbody tr:last-child td { @apply border-b-0; }
   .tbl tbody tr { @apply transition-colors hover:bg-raised/50; }
 }
-
-/* Pointing at a tier in the legend dims every other tier in the mosaic it belongs to. */
-.mosaic-scope [data-tile] { transition: opacity 180ms var(--ease-out); }
-.mosaic-scope:has([data-pick="legend"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="legend"]),
-.mosaic-scope:has([data-pick="collector"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="collector"]),
-.mosaic-scope:has([data-pick="epic"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="epic"]),
-.mosaic-scope:has([data-pick="special"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="special"]),
-.mosaic-scope:has([data-pick="elite"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="elite"]),
-.mosaic-scope:has([data-pick="other"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="other"]) { opacity: 0.18; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .rise { animation: rise 420ms var(--ease-out) both; }
@@ -99,7 +96,7 @@
 ::view-transition-new(.page-back) { animation: vt-fade 240ms var(--ease-out) 80ms both, vt-side-back 420ms var(--ease-out) 80ms both; }
 /* Account art travels from the card to its page, cards slide to their new place after filtering. */
 ::view-transition-group(.art) { animation-duration: 460ms; animation-timing-function: var(--ease-out); z-index: 2; }
-::view-transition-old(.art), ::view-transition-new(.art) { height: 100%; width: 100%; object-fit: contain; }
+::view-transition-old(.art), ::view-transition-new(.art) { height: 100%; width: 100%; object-fit: cover; }
 ::view-transition-group(.card-move) { animation-duration: 380ms; animation-timing-function: var(--ease-out); }
 ::view-transition-new(.card-in) { animation: vt-fade 260ms var(--ease-out) 60ms both; }
 ::view-transition-old(.card-out) { animation: vt-fade 120ms ease-in both reverse; }
@@ -107,36 +104,6 @@
 ::view-transition-group(site-header), ::view-transition-group(tab-bar), ::view-transition-group(admin-nav) { z-index: 10; animation-duration: 1ms; }
 ::view-transition-old(site-header), ::view-transition-old(tab-bar), ::view-transition-old(admin-nav) { display: none; }
 ::view-transition-new(site-header), ::view-transition-new(tab-bar), ::view-transition-new(admin-nav) { animation: none; }
-
-/* Stones are set into the tray from the top left, rare ones land one by one. */
-@keyframes set-tray { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
-@keyframes set-stone { from { opacity: 0; transform: scale(0.5) rotate(-20deg); } }
-.set-in { mask-image: linear-gradient(112deg, #000 34%, transparent 48%); mask-size: 300% 100%; animation: set-tray 1300ms cubic-bezier(0.5, 0, 0.3, 1) both; }
-.set-in use { transform-box: fill-box; transform-origin: center; animation: set-stone 520ms var(--ease-out) calc(120ms + var(--i) * 45ms) both; }
-
-/* A lamp over the tray. Overlay blending leaves the dark tray alone and only lights the stones. */
-.tray { position: relative; overflow: hidden; }
-.lamp {
-  position: absolute; inset: -60%; pointer-events: none; mix-blend-mode: overlay;
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.25) 28%, transparent 52%);
-  transform: translate3d(calc(var(--lx, -22) * 1%), calc(var(--ly, -18) * 1%), 0);
-  transition: transform 700ms var(--ease-out);
-}
-@supports (animation-timeline: view()) {
-  @media (hover: none) {
-    /* On phones the lamp swings as you scroll. */
-    @keyframes swing { from { transform: translate3d(30%, 22%, 0); } to { transform: translate3d(-30%, -22%, 0); } }
-    .lamp { animation: swing linear both; animation-timeline: view(); }
-  }
-}
-.card-lamp { opacity: 0; transform: translate3d(-34%, -10%, 0); transition: opacity 240ms var(--ease-out), transform 900ms var(--ease-out); }
-@media (hover: hover) { .group:hover .card-lamp { opacity: 1; transform: translate3d(30%, 12%, 0); } }
-
-/* Counts up in step with the stones. The real number is in the markup for screen readers. */
-@property --n { syntax: "<integer>"; initial-value: 0; inherits: false; }
-@keyframes count { from { --n: 0; } }
-.count { --n: var(--to); counter-reset: n var(--n); animation: count 1300ms cubic-bezier(0.5, 0, 0.3, 1) both; }
-.count::after { content: counter(n); }
 
 /* Things below the fold rise as they scroll in, where the browser can do it off the main thread. */
 @supports (animation-timeline: view()) {
@@ -172,7 +139,7 @@ main:has([data-busy="true"]) .results { opacity: 0.45; }
 /* Swipeable shelf on phones, grid from sm up. */
 @media (max-width: 639px) {
   .rail { display: flex; gap: 12px; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .rail > * { flex: 0 0 74%; scroll-snap-align: start; }
+  .rail > * { flex: 0 0 min(78%, 340px); scroll-snap-align: start; }
 }
 .no-bar { scrollbar-width: none; }
 
@@ -191,7 +158,7 @@ dialog[open]::backdrop { animation: vt-fade 200ms var(--ease-out); }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .set-in { mask-image: none; }
+  
 }
 
 /* ---------- Admin, built for a desktop ---------- */
@@ -203,3 +170,75 @@ dialog[open]::backdrop { animation: vt-fade 200ms var(--ease-out); }
   .admin .field { font-size: 14px; }
   .admin .field:not(textarea) { height: 36px; }
 }
+
+/* ---------- Storefront ---------- */
+
+/* The bar is clear over the hero and frosts once the page moves under it. */
+.topbar { background: color-mix(in srgb, var(--color-page) 82%, transparent); backdrop-filter: blur(18px) saturate(1.5); border-bottom: 1px solid var(--color-line); }
+@supports (animation-timeline: scroll()) {
+  @keyframes frost { from { background: transparent; backdrop-filter: blur(0) saturate(1); border-color: transparent; } }
+  body:has(.hero) .topbar { animation: frost linear both; animation-timeline: scroll(root); animation-range: 40px 260px; }
+}
+.hero { margin-top: -56px; }
+@media (min-width: 1024px) { .hero { margin-top: -72px; } }
+@media (max-width: 1023px) { .hero-art { mask-image: linear-gradient(to bottom, #000 62%, transparent 96%); } }
+.hero-fade { background: linear-gradient(to top, var(--color-page) 4%, color-mix(in srgb, var(--color-page) 78%, transparent) 24%, transparent 58%); }
+@media (min-width: 1024px) { .hero-fade { background: linear-gradient(to right, color-mix(in srgb, var(--color-page) 86%, transparent), transparent 52%), linear-gradient(to top, var(--color-page), transparent 26%); } }
+@supports (animation-timeline: view()) {
+  @keyframes drift { to { transform: translateY(12%) scale(1.06); } }
+  .hero-art { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 900px; }
+}
+
+/* Art tiles. The tier colour sits behind the picture, so a slow load still looks right. */
+.art { position: relative; overflow: hidden; background: var(--color-deep); }
+.art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(226 232 248 / 0.1); pointer-events: none; }
+.art img { transition: transform 900ms var(--ease-out); }
+@media (hover: hover) { .group:hover .art img, .group.art:hover img { transform: scale(1.05); } }
+.shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(5 6 9 / 0.94), rgb(5 6 9 / 0.62) 26%, transparent 58%); }
+
+/* Featured posters. From lg up they stand in a rack and the one you point at opens. */
+.poster { height: 440px; }
+@media (min-width: 640px) and (max-width: 1023px) { .rack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1024px) {
+  .rack { display: flex; gap: 12px; }
+  .rack > * { flex: 1 1 0; min-width: 0; transition: flex-grow 620ms var(--ease-out); }
+  .poster { height: 560px; }
+  .rack > :first-child { flex-grow: 2.5; }
+  .rack:has(> :is(:hover, :focus-within)) > * { flex-grow: 1; }
+  .rack > :is(:hover, :focus-within) { flex-grow: 2.5 !important; }
+  .poster-more { width: 380px; opacity: 0; transform: translateY(12px); transition: opacity 260ms var(--ease-out), transform 420ms var(--ease-out); }
+  .rack:not(:has(> :is(:hover, :focus-within))) > :first-child .poster-more, .rack > :is(:hover, :focus-within) .poster-more { opacity: 1; transform: none; transition-delay: 160ms; }
+}
+
+/* Grey shapes that hold the place of what is coming. */
+@keyframes sheen { to { background-position: -150% 0; } }
+.skel { border-radius: 10px; background: linear-gradient(100deg, var(--color-card) 40%, var(--color-raised) 50%, var(--color-card) 60%) 150% 0 / 250% 100%; animation: sheen 1400ms linear infinite; }
+
+/* The tab bar floats clear of the edge on phones. */
+.dock { inset-inline: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); border: 1px solid var(--color-edge); border-radius: 22px; background: color-mix(in srgb, var(--color-card) 84%, transparent); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 16px 40px rgb(0 0 0 / 0.55); }
+
+/* Account page. The picture runs edge to edge on phones and becomes a lit stage beside the price from lg up. */
+.stage { position: relative; margin-inline: -16px; aspect-ratio: 4 / 5; max-height: 76svh; overflow: hidden; }
+.stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(5 6 9 / 0.5), transparent 18%); }
+/* The fade is on the picture itself, so it is there while the picture travels too. */
+.stage-art { object-fit: cover; mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / 0.35) 18%, #000 44%); }
+.stage-glow { display: none; }
+.stage-buy { position: relative; margin-top: -84px; }
+.stage-shots { margin-inline: -16px; padding-top: 56px; }
+.stage-shots + .stage-buy { margin-top: 24px; }
+@media (min-width: 640px) { .stage, .stage-shots { margin-inline: -24px; } }
+@media (min-width: 1024px) {
+  .stage-page { padding-top: 96px; }
+  .stage-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 0 56px; }
+  .stage { margin: 0; aspect-ratio: auto; max-height: none; height: clamp(520px, 74vh, 780px); border-radius: 28px; background: var(--color-deep); }
+  .stage::after { background: none; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-line); }
+  .stage-art { width: auto !important; aspect-ratio: 4 / 5; margin-inline: auto; mask-image: linear-gradient(to right, transparent, #000 26%, #000 74%, transparent); }
+  .stage-glow { display: block; filter: blur(36px) brightness(0.8); transform: scale(1.25); object-fit: cover; }
+  .stage-buy, .stage-shots + .stage-buy { margin-top: 0; }
+  .stage-buy { position: sticky; top: 104px; align-self: start; grid-column: 2; grid-row: 1 / span 2; }
+  .stage-shots { margin: 0; padding: 0; }
+}
+@media (max-width: 639px) { .tiers-rail > * { flex-basis: 46%; } }
+.auth-art { position: relative; overflow: hidden; }
+@media (max-width: 1023px) { .auth-art { height: 300px; margin-inline: -16px; mask-image: linear-gradient(to bottom, #000 45%, transparent 96%); } }
+@media (min-width: 1024px) { .auth-art { border-radius: 28px; } }

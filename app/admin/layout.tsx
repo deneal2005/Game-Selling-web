@@ -3,7 +3,6 @@ import { and, count, inArray, isNull } from "drizzle-orm";
 import { Bell, CalendarClock, ChartColumn, ClipboardList, CreditCard, History, LayoutDashboard, Package, Percent, Send, Settings, Star, TicketPercent, Users, Wallet, type LucideIcon } from "lucide-react";
 import { logout } from "../(shop)/actions";
 import { AdminNav } from "./nav";
-import { GemDefs } from "@/components/mosaic";
 import { Toaster } from "@/components/toast";
 import { can, requireStaff, type Perm } from "@/lib/auth";
 import { db, notifications, orders } from "@/lib/db";
@@ -34,7 +33,6 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const extra = can(me.role, "admin") ? [{ href: "/admin/inventory/new", label: "Add stock" }, { href: "/admin/inventory/import", label: "Bulk upload" }] : [];
   return (
     <div className="admin flex min-h-screen flex-col lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <GemDefs />
       <Toaster />
       <AdminNav groups={groups} name={me.name} extra={extra}>
         <form action={logout}><button className="rounded-lg px-2 py-1.5 text-xs text-soft hover:bg-raised hover:text-ink">Sign out</button></form>

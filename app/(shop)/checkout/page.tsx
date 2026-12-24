@@ -27,7 +27,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
 
   return (
     <div className="wrap max-w-5xl pt-8 lg:pt-12">
-      <h1 className="mb-6 text-3xl">Checkout</h1>
+      <h1 className="mb-6 lg:mb-10 display text-4xl lg:text-5xl">Checkout</h1>
       {!items.length || single?.status === "sold" ? (
         <Empty title="Nothing to check out"><p>These accounts were sold or removed.</p><Link href="/accounts" className="btn-main mt-4">Browse accounts</Link></Empty>
       ) : !paymentsReady ? (

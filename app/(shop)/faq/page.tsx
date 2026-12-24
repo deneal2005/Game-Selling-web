@@ -16,18 +16,18 @@ export default async function Faq() {
     ["Can I pay in installments?", emiDelivery ? `Yes, on accounts that show an installment price. You pay the first installment at checkout and one each month after that. The login is delivered after your ${emiDelivery === "after_first" ? "first" : "last"} installment.` : "Not at the moment. If that changes, eligible accounts will show an installment price."],
     ["Can the original owner take the account back?", "It can happen with any transferred game account, which is why you should change every linked detail straight away. If it happens, tell us from your order page. The refund policy explains what is covered."],
     ["Does the game publisher allow this?", "We are not connected to Moonton. Game publishers commonly restrict selling or transferring accounts, and they can suspend one without notice. Read the publisher's current terms and only buy if you accept that risk."],
-    ["What do the coloured stones mean?", "Each stone is one skin on the account. Gold is Legend, red is Collector, pink is Epic, blue is Special, green is Elite and grey is everything else."],
+    ["What do the weapon pictures mean?", "Accounts without screenshots show our own artwork. Its colour is the skin tier the account is known for: gold is Legend, red is Collector, purple is Epic, blue is Special and green is Elite. The weapon itself is not part of the account."],
   ];
   return (
     <div className="wrap max-w-4xl pt-8 lg:pt-16">
       <JsonLd data={{ "@type": "FAQPage", mainEntity: qa.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) }} />
-      <h1 className="text-3xl lg:text-4xl">How buying works</h1>
-      <ol className="mt-8 grid gap-6 border-y border-line py-6 sm:grid-cols-3 sm:gap-8">
+      <h1 className="display text-4xl lg:text-5xl">How buying works</h1>
+      <ol className="mt-8 grid gap-3 sm:grid-cols-3 lg:mt-12">
         {[["Pick an account", "Check the rank, screenshots and skin list. Ask us if something is missing."], ["Pay", `The account is held for you for ${RESERVE_MINUTES} minutes while you pay.`], ["Open your order page", "Sign in to see the login, then change the password and linked email."]].map(([t, d], i) => (
-          <li key={t}><span className="text-sm text-mute">{i + 1}</span><h2 className="text-lg">{t}</h2><p className="mt-1 text-sm text-soft">{d}</p></li>
+          <li key={t} className="card p-5"><span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-edge text-sm font-semibold">{i + 1}</span><h2 className="mt-5 text-lg">{t}</h2><p className="mt-1 text-sm text-soft">{d}</p></li>
         ))}
       </ol>
-      <h2 className="mt-12 text-2xl">Questions</h2>
+      <h2 className="display mt-16 text-[28px] lg:text-[36px]">Questions</h2>
       <dl className="mt-2">{qa.map(([q, a]) => <div key={q} className="border-b border-line py-5"><dt className="text-lg">{q}</dt><dd className="mt-2 max-w-[68ch] text-soft">{a}</dd></div>)}</dl>
       <p className="mt-8 text-soft">Still unsure? <Link href="/contact" className="link">Ask support</Link>.</p>
     </div>

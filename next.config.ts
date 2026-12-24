@@ -21,7 +21,9 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   basePath: process.env.PREVIEW_PATH,
-  images: { localPatterns: [{ pathname: "/img/**" }], formats: ["image/avif", "image/webp"] },
+  env: { BASE: process.env.PREVIEW_PATH ?? "" },
+  // A static host has no image resizer, so the preview ships the files as they are.
+  images: { localPatterns: [{ pathname: "/img/**" }, { pathname: "/art/**" }], formats: ["image/avif", "image/webp"], unoptimized: !!process.env.PREVIEW_PATH },
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },

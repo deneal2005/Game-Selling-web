@@ -23,8 +23,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   return (
     <div className="wrap pt-8 lg:pt-12">
       <JsonLd data={{ "@type": "CollectionPage", name: `${c.name} Mobile Legends accounts`, description: c.description, url: `${SITE.url}/category/${c.slug}` }} />
-      <h1 className="text-3xl">{c.name} accounts</h1>
-      <p className="mt-2 text-soft">{c.description}</p>
+      <h1 className="display text-4xl lg:text-6xl">{c.name} accounts</h1>
+      <p className="mt-3 text-soft lg:text-lg">{c.description}</p>
       <Marketplace f={{ ...filterSchema.parse(query), category: c.slug }} query={query} base={`/category/${c.slug}`} fixedCategory />
     </div>
   );

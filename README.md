@@ -46,6 +46,16 @@ With `PAYMENTS_MOCK=1` checkout uses a fake gateway, so you can try the full flo
 6. **Daily job.** `GET /api/cron` with the header `Authorization: Bearer <CRON_SECRET>` sends EMI reminders and clears expired data. On Vercel `vercel.json` already schedules it. Elsewhere add it to cron.
 7. **Backups.** Run `scripts/backup.sh` every day, or turn on your database host's backups. Test a restore once.
 
+## Artwork
+
+An account without screenshots shows a crystal weapon. Its colour is the tier the account is known for, which is the rarest tier with three skins or more in it. The weapon is picked from the page address, so an account always keeps the same one. `lib/tiers.ts` has both rules. Uploaded screenshots always replace the artwork.
+
+All of it is original and lives in `public/art`. It was made with the Python scripts in `scripts/art`, which need `pip install bpy pillow numpy scipy`:
+
+```bash
+python scripts/art/relic.py sword,legend,800,1000,30,$PWD/legend-sword.png && python scripts/art/post.py legend-sword.png
+```
+
 ## Look-only preview on GitHub Pages
 
 GitHub Pages serves files and cannot run the shop, so `docs/` holds a copy to look at: sample accounts, no cart, sign-in, payment or admin. It is at https://deneal2005.github.io/Game-Selling-web/. In Settings, Pages, the source is the branch `main` and the folder `/ (root)`. The `index.html` in the main folder sends visitors on to `docs/`. On a free GitHub plan the repository has to stay public for this.

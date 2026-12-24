@@ -1,11 +1,11 @@
-import { Search } from "lucide-react";
-import Form from "next/form";
 import Link from "next/link";
-import { CardGrid, Empty } from "@/components/account-card";
+import { Empty } from "@/components/account-card";
+import { CardGrid } from "@/components/card-grid";
 import { LinkPending } from "@/components/link-pending";
+import { LiveSearch } from "@/components/live-search";
 import { filterOptions, listCategories, PAGE_SIZE, searchAccounts, SORTS, type Filters } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
-import { RANKS } from "@/lib/tiers";
+import { RANKS, TIERS } from "@/lib/tiers";
 import { FilterForm } from "./filter-form";
 
 type Query = Record<string, string | string[] | undefined>;
@@ -35,6 +35,7 @@ export async function Marketplace({ f, query, base, fixedCategory }: { f: Filter
     ...(f.category && !fixedCategory ? [{ label: categories.find((c) => c.slug === f.category)?.name ?? f.category, without: { category: undefined } }] : []),
     ...(f.min ? [{ label: `From ₹${f.min.toLocaleString("en-IN")}`, without: { min: undefined } }] : []),
     ...(f.max ? [{ label: `Up to ₹${f.max.toLocaleString("en-IN")}`, without: { max: undefined } }] : []),
+    ...(f.tier ? [{ label: `${TIERS.find((t) => t.key === f.tier)!.label} skins`, without: { tier: undefined } }] : []),
     ...(f.skins ? [{ label: `${f.skins}+ skins`, without: { skins: undefined } }] : []),
     ...f.skin.map((s) => ({ label: s, without: { skin: f.skin.filter((x) => x !== s) } })),
     ...f.rank.map((s) => ({ label: s, without: { rank: f.rank.filter((x) => x !== s) } })),
@@ -47,22 +48,18 @@ export async function Marketplace({ f, query, base, fixedCategory }: { f: Filter
       <nav aria-label="Categories" className="no-bar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
         {[{ slug: "", name: "All" }, ...categories].map((c) => {
           const on = c.slug === (fixedCategory ? f.category : "");
-          return <Link key={c.slug} href={c.slug ? `/category/${c.slug}` : "/accounts"} aria-current={on ? "page" : undefined} className={`relative flex h-10 shrink-0 items-center overflow-hidden rounded-lg border px-3.5 text-sm transition-[color,background-color,transform] active:scale-[0.97] ${on ? "border-ink bg-ink font-medium text-deep" : "border-line text-soft hover:bg-raised hover:text-ink"}`}>{c.name}<LinkPending className="bottom-0" /></Link>;
+          return <Link key={c.slug} href={c.slug ? `/category/${c.slug}` : "/accounts"} aria-current={on ? "page" : undefined} className={`relative flex h-10 shrink-0 items-center overflow-hidden rounded-full border px-4 text-sm transition-[color,background-color,transform] active:scale-[0.97] ${on ? "border-ink bg-ink font-semibold text-deep" : "border-line text-soft hover:bg-raised hover:text-ink"}`}>{c.name}<LinkPending className="bottom-0" /></Link>;
         })}
       </nav>
-    <div className="mt-4 lg:mt-6 lg:grid lg:grid-cols-[248px_1fr] lg:gap-8">
-      {/* A new key remounts the uncontrolled fields when a filter is removed by link */}
-      <FilterForm key={toParams(query)} action={base} count={active.length} quick={
-        <Form action={base} role="search" className="relative">
-          <Search size={16} strokeWidth={1.5} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-mute" />
-          <input type="search" name="q" defaultValue={f.q} aria-label="Search accounts" placeholder="Hero, skin or rank" enterKeyHint="search" className="field pl-9" />
-          {Object.entries(query).filter(([k]) => k !== "q" && k !== "page").flatMap(([k, v]) => [v].flat().map((x) => x && <input key={k + x} type="hidden" name={k} value={x} />))}
-        </Form>
-      }>
+    <div className="lg:mt-8 lg:grid lg:grid-cols-[264px_1fr] lg:gap-10">
+      <FilterForm query={toParams(query)} action={base} count={active.length} quick={<LiveSearch q={f.q} label="Search accounts" />}>
         <div className="grid gap-4 pb-4">
-          <label className="hidden gap-1.5 text-sm text-soft lg:grid">Search<input type="search" name="q" defaultValue={f.q} placeholder="Hero, skin or rank" className="field" /></label>
+          <LiveSearch q={f.q} label="Search accounts" className="hidden lg:block" />
           <label className="grid gap-1.5 text-sm text-soft">Sort by
             <select name="sort" defaultValue={f.sort} className="field">{Object.entries(SORTS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          </label>
+          <label className="grid gap-1.5 text-sm text-soft">With skins from
+            <select name="tier" defaultValue={f.tier ?? ""} className="field"><option value="">Any tier</option>{TIERS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</select>
           </label>
           <fieldset><legend className="mb-1.5 text-sm text-soft">Price in ₹</legend>
             <div className="grid grid-cols-2 gap-2">
@@ -94,7 +91,7 @@ export async function Marketplace({ f, query, base, fixedCategory }: { f: Filter
         <div className="mb-4 flex min-h-9 flex-wrap items-center gap-2 text-sm">
           <p className="mr-2 text-soft" role="status">{total} {total === 1 ? "account" : "accounts"} for sale</p>
           {active.map((a) => (
-            <Link key={a.label} href={`${base}${toParams(query, { ...a.without, page: undefined })}`} className="flex h-9 items-center gap-2 rounded-lg border border-line bg-raised px-3 hover:bg-hover">
+            <Link key={a.label} href={`${base}${toParams(query, { ...a.without, page: undefined })}`} className="flex h-9 items-center gap-2 rounded-full border border-line bg-raised px-3.5 hover:bg-hover">
               <span className="sr-only">Remove filter </span>{a.label}<span aria-hidden="true" className="text-mute">×</span>
             </Link>
           ))}
