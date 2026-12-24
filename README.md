@@ -48,12 +48,12 @@ With `PAYMENTS_MOCK=1` checkout uses a fake gateway, so you can try the full flo
 
 ## Look-only preview on GitHub Pages
 
-GitHub Pages serves files and cannot run the shop, so `docs/` holds a copy to look at: sample accounts, no cart, sign-in, payment or admin. To turn it on, open the repository on GitHub, then Settings, Pages, pick "Deploy from a branch", `main` and `/docs`, and save. A private repository needs a paid GitHub plan for this, or has to be made public.
+GitHub Pages serves files and cannot run the shop, so `docs/` holds a copy to look at: sample accounts, no cart, sign-in, payment or admin. It is at https://deneal2005.github.io/Game-Selling-web/. In Settings, Pages, the source is the branch `main` and the folder `/ (root)`. The `index.html` in the main folder sends visitors on to `docs/`. On a free GitHub plan the repository has to stay public for this.
 
 Rebuild it after a design change, with `DATABASE_URL` pointing at a database that holds only sample accounts:
 
 ```bash
-npm run preview -- https://deneal2005.github.io/Game-Selling-web
+npm run preview -- https://deneal2005.github.io/Game-Selling-web/docs
 ```
 
 ## Before you take the first real payment
