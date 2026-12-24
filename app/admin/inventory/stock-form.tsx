@@ -5,6 +5,7 @@ import { RANKS, TIERS } from "@/lib/tiers";
 import { saveStockForm } from "../actions";
 import { ImageField } from "./image-field";
 import { ProfitFields } from "./profit-fields";
+import { StockPreview } from "./stock-preview";
 import { StoredLogin } from "./stored-login";
 
 type Existing = { a: typeof accounts.$inferSelect; p: Omit<typeof accountPrivate.$inferSelect, "credentialsEnc">; hasLogin: boolean; images: string[] };
@@ -17,7 +18,8 @@ export function StockForm({ categories, emiReady, now }: { categories: { id: num
   const a = now?.a, p = now?.p;
   const num = { type: "number", inputMode: "numeric", min: 0, step: 1 } as const;
   return (
-    <ActionForm action={saveStockForm} className="grid max-w-4xl gap-4">
+    <ActionForm action={saveStockForm} className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-6">
+      <div className="grid min-w-0 content-start gap-4">
       {a && <input type="hidden" name="id" value={a.id} />}
       {a && <input type="hidden" name="statusWas" value={a.status} />}
       <Part title="Listing" note="Customers see everything in this part">
@@ -65,7 +67,15 @@ export function StockForm({ categories, emiReady, now }: { categories: { id: num
         <Area label="Recovery details for the buyer" name="extra" hint={now?.hasLogin ? "Leave the login fields blank to keep what is stored. This box is only saved together with a new login" : "Sent with the login"} />
         <Area label="Internal notes" name="notes" defaultValue={p?.notes} />
       </Part>
-      <div className="sticky bottom-0 -mx-4 border-t border-line bg-page px-4 py-3 sm:mx-0 sm:px-0"><Submit className="btn-main h-12 w-full sm:w-auto sm:px-8">{a ? "Save changes" : "Add to stock"}</Submit></div>
+      </div>
+      <aside className="max-xl:contents">
+        <div className="xl:sticky xl:top-7 xl:grid xl:gap-4 max-xl:contents">
+          <div className="max-xl:hidden"><StockPreview /></div>
+          <div className="max-xl:sticky max-xl:bottom-0 max-xl:-mx-4 max-xl:border-t max-xl:border-line max-xl:bg-page max-xl:px-4 max-xl:py-3 sm:max-xl:mx-0 sm:max-xl:px-0">
+            <Submit className="btn-main w-full max-lg:h-12">{a ? "Save changes" : "Add to stock"}<span className="flex gap-1 max-xl:hidden" aria-hidden="true"><kbd className="key">Ctrl</kbd><kbd className="key">S</kbd></span></Submit>
+          </div>
+        </div>
+      </aside>
     </ActionForm>
   );
 }

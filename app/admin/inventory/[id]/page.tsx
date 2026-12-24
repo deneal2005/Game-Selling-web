@@ -29,7 +29,7 @@ export default async function EditStock({ params, searchParams }: PageProps<"/ad
   return (
     <>
       <Head title={stockId(p.stockNo)}>{row.accounts.status !== "unavailable" && <Link href={`/accounts/${row.accounts.slug}`} className="btn-side btn-sm">View in shop</Link>}</Head>
-      {done && <p role="status" className="card mb-4 max-w-4xl p-4 text-good">{done === "added" ? "Added to stock" : "Changes saved"}</p>}
+      {done && <p role="status" className="card rise mb-4 p-4 text-good">{done === "added" ? "Added to stock" : "Changes saved"}</p>}
       {history.length > 0 && <p className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-soft">Orders: {history.map((h) => <Link key={h.number} className="link" href={`/admin/orders/${h.number}`}>{h.number}, {ORDER_STATUS[h.status].toLowerCase()}</Link>)}</p>}
       <StockForm key={row.accounts.updatedAt.getTime()} categories={categories} emiReady={!!s.emiDelivery} now={{ a: row.accounts, p, hasLogin: !!credentialsEnc, images: shots.map((x) => x.id) }} />
     </>

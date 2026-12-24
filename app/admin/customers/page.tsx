@@ -1,7 +1,7 @@
 import { count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { Head, Pager, pageOf, Table } from "@/components/admin";
-import { ActionForm, Submit } from "@/components/form";
+import { AutoSelect } from "@/components/auto-select";
 import { requireStaff } from "@/lib/auth";
 import { db, orders, users } from "@/lib/db";
 import { day } from "@/lib/labels";
@@ -31,13 +31,8 @@ export default async function Customers({ searchParams }: PageProps<"/admin/cust
       <Table head={["Name", "Email", "Phone", "Joined", ">Orders", ">Paid", ...(admin ? ["Access"] : [])]} empty="No customers match" rows={rows.map((u) => ({ key: u.id, cells: [
         <span key="n" className="whitespace-nowrap">{u.name}</span>, <span key="e" className="text-soft">{u.email}</span>, <span key="p" className="whitespace-nowrap text-soft">{u.phone && `+${u.phone}`}</span>, <span key="j" className="whitespace-nowrap text-soft">{day(u.createdAt)}</span>, u.orders, rupees(u.spent),
         ...(admin ? [u.id === me.id ? "You, admin" : (
-          <ActionForm key="a" action={updateCustomer} confirm={`Change access for ${u.email}? They will be signed out.`} className="flex min-w-64 flex-wrap items-center gap-2">
-            <input type="hidden" name="id" value={u.id} />
-            <select key={`${u.role}${u.blockedAt}`} name="what" aria-label={`Access for ${u.name}`} defaultValue={u.blockedAt ? "block" : u.role} className="field h-9 w-44 text-sm">
-              <option value="customer">Customer</option><option value="support">Support staff</option><option value="admin">Admin</option><option value="block">Blocked</option>{u.blockedAt && <option value="unblock">Unblock</option>}
-            </select>
-            <Submit className="btn-quiet btn-sm">Set</Submit>
-          </ActionForm>)] : []),
+          <AutoSelect key={`${u.role}${u.blockedAt}`} action={updateCustomer} name="what" value={u.blockedAt ? "block" : u.role} hidden={{ id: u.id }} label={`Access for ${u.name}`} done="Access changed" confirm={`Change access for ${u.email}? They will be signed out.`} className="w-40"
+            options={[{ value: "customer", label: "Customer" }, { value: "support", label: "Support staff" }, { value: "admin", label: "Admin" }, { value: "block", label: "Blocked" }].filter((x) => !u.blockedAt || x.value !== "admin")} />)] : []),
       ] }))} />
       {admin && <p className="mt-3 text-sm text-mute">Support staff can work on orders, customers and reviews. They cannot see costs, profit, owners or stored logins.</p>}
       <Pager page={page} size={SIZE} total={n} href={(p) => `/admin/customers?${new URLSearchParams({ ...(q && { q }), page: String(p) })}`} />

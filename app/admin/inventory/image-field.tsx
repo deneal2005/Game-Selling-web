@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, ImagePlus, X } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Shrinks big photos in the browser first, so uploads stay quick on mobile data and under host body limits. */
 async function shrink(file: File) {
@@ -19,6 +19,9 @@ export function ImageField({ initial }: { initial: string[] }) {
   const [ids, setIds] = useState(initial);
   const [busy, setBusy] = useState(0);
   const [error, setError] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  // Hidden inputs change without an input event, so tell the live preview by hand.
+  useEffect(() => { box.current?.closest("form")?.dispatchEvent(new Event("input")); }, [ids]);
   async function add(files: File[]) {
     setError("");
     setBusy(files.length);
@@ -37,7 +40,7 @@ export function ImageField({ initial }: { initial: string[] }) {
   const move = (i: number, by: number) => setIds((x) => { const y = [...x]; [y[i], y[i + by]] = [y[i + by], y[i]]; return y; });
   const mini = "grid size-9 place-items-center rounded-md text-soft hover:bg-hover hover:text-ink disabled:opacity-30";
   return (
-    <div className="grid gap-3">
+    <div ref={box} className="grid gap-3">
       {ids.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {ids.map((id, i) => (

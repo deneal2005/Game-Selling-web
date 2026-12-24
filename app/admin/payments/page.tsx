@@ -26,7 +26,7 @@ export default async function Payments({ searchParams }: PageProps<"/admin/payme
       <Head title="Payments" />
       <Tabs base="/admin/payments" param="status" value={status ?? ""} options={[{ value: "", label: "All" }, { value: "paid", label: "Paid" }, { value: "pending", label: "Not paid" }, { value: "refunded", label: "Refunds" }]} />
       <Table head={["Order", "Customer", "Status", "Transaction ID", "Date", ">Amount"]} empty="No payments in this view" rows={rows.map(({ p, number, name }) => ({ key: p.id, cells: [
-        <Link key="o" className="link whitespace-nowrap" href={`/admin/orders/${number}`}>{number}</Link>, name, <Status key="s" value={p.status} label={PAY_STATUS[p.status]} />,
+        <Link key="o" className="row-link whitespace-nowrap" href={`/admin/orders/${number}`}>{number}</Link>, name, <Status key="s" value={p.status} label={PAY_STATUS[p.status]} />,
         <span key="t" className="text-soft">{p.gatewayPaymentId ?? "None yet"}</span>, <span key="d" className="whitespace-nowrap text-soft">{p.paidAt ? dayTime(p.paidAt) : `Due ${day(p.dueAt)}`}</span>, rupees(p.amount),
       ] }))} />
       <Pager page={page} size={SIZE} total={n} href={(p) => `/admin/payments?${new URLSearchParams({ ...(status && { status }), page: String(p) })}`} />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { packMosaic, TIERS, type TierCounts } from "@/lib/tiers";
 
 /** Shared shapes: one emerald-cut gem and a cut pattern for unit tiles. Render once per page. */
@@ -35,19 +36,21 @@ export function tierSummary(tiers: TierCounts, total: number) {
 }
 
 /** One tile per skin on the account, rarest first. Rarer skins get bigger stones. */
-export function Mosaic({ tiers, total, aspect = 1.6, className = "" }: { tiers: TierCounts; total: number; aspect?: number; className?: string }) {
+export function Mosaic({ tiers, total, aspect = 1.6, className = "", setIn }: { tiers: TierCounts; total: number; aspect?: number; className?: string; setIn?: boolean }) {
   const { cols, rows, gems, runs } = packMosaic(tiers, total, aspect);
   const keys = [...TIERS.map((t) => t.key), "other" as const];
   return (
-    <svg viewBox={`-0.4 -0.4 ${cols + 0.8} ${rows + 0.8}`} preserveAspectRatio="xMidYMin meet" className={`bg-deep ${className}`} role="img" aria-label={tierSummary(tiers, total)}>
+    <svg viewBox={`-0.4 -0.4 ${cols + 0.8} ${rows + 0.8}`} preserveAspectRatio="xMidYMin meet" className={`bg-deep ${setIn ? "set-in" : ""} ${className}`} role="img" aria-label={tierSummary(tiers, total)}>
       {keys.map((k) => {
         const big = gems.filter((g) => g.tier === k);
-        const d = runs.filter((r) => r.tier === k).map((r) => `M${r.x + 0.12} ${r.y + 0.12}h${+(r.w - 0.24).toFixed(2)}v.76h-${+(r.w - 0.24).toFixed(2)}z`).join("");
+        // The cut covers the whole cell, wider than the colour, so no colour shows along the edges.
+        const run = (pad: number) => runs.filter((r) => r.tier === k).map((r) => `M${r.x + pad} ${r.y + pad}h${r.w - 2 * pad}v${1 - 2 * pad}h${2 * pad - r.w}z`).join("");
+        const d = run(0.1);
         if (!big.length && !d) return null;
         return (
           <g key={k} data-tile={k} style={{ color: `var(--color-${k})` }}>
-            {big.map((g) => <use key={`${g.x}-${g.y}`} href="#gem" x={g.x + 0.08} y={g.y + 0.08} width={g.size - 0.16} height={g.size - 0.16} />)}
-            {d && <><path d={d} fill="currentColor" /><path d={d} fill="url(#cut)" /></>}
+            {big.map((g) => <use key={`${g.x}-${g.y}`} style={setIn ? ({ "--i": Math.min(gems.indexOf(g), 20) } as CSSProperties) : undefined} href="#gem" x={g.x + 0.08} y={g.y + 0.08} width={g.size - 0.16} height={g.size - 0.16} />)}
+            {d && <><path d={d} fill="currentColor" /><path d={run(0)} fill="url(#cut)" /></>}
           </g>
         );
       })}
@@ -83,3 +86,6 @@ export function TierLegend({ tiers, total, className = "" }: { tiers: TierCounts
     </ul>
   );
 }
+
+/** Number that counts up on load. */
+export const CountUp = ({ to }: { to: number }) => <><span className="sr-only">{to}</span><span aria-hidden="true" className="count" style={{ "--to": to } as CSSProperties} /></>;

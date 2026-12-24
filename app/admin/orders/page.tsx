@@ -40,7 +40,7 @@ export default async function Orders({ searchParams }: PageProps<"/admin/orders"
         head={["Order", "Customer", "Placed", "Payment", "Order status", "Delivery", ">Total"]}
         empty="No orders in this view"
         rows={rows.map((o) => ({ key: o.id, cells: [
-          <Link key="n" href={`/admin/orders/${o.number}`} className="link whitespace-nowrap">{o.number}</Link>, o.contactName,
+          <Link key="n" href={`/admin/orders/${o.number}`} className="row-link whitespace-nowrap">{o.number}</Link>, o.contactName,
           <span key="d" className="whitespace-nowrap text-soft">{dayTime(o.createdAt)}</span>,
           <span key="p">{PAY_STATUS[o.paymentStatus]}{o.plan === "emi" && <span className="text-mute">, EMI</span>}</span>,
           <Status key="s" value={o.status} label={ORDER_STATUS[o.status]} />, o.deliveredAt ? "Delivered" : <span key="x" className="text-mute">Not delivered</span>, rupees(o.total),

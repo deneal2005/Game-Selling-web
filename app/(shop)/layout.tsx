@@ -1,6 +1,8 @@
 import { Heart, House, Search, ShoppingCart, UserRound } from "lucide-react";
+import Form from "next/form";
 import Link from "next/link";
 import { GemDefs } from "@/components/mosaic";
+import { Toaster } from "@/components/toast";
 import { TabBar } from "@/components/tab-bar";
 import { getUser } from "@/lib/auth";
 import { cartIds } from "@/lib/cart";
@@ -18,7 +20,7 @@ export function Wordmark() {
   );
 }
 
-const Count = ({ n }: { n: number }) => (n ? <span className="grid h-5 min-w-5 place-items-center rounded-md bg-ink px-1 text-xs font-medium text-deep">{n}</span> : null);
+const Count = ({ n }: { n: number }) => (n ? <span key={n} className="pop grid h-5 min-w-5 place-items-center rounded-md bg-ink px-1 text-xs font-medium text-deep">{n}</span> : null);
 
 export default async function ShopLayout({ children }: LayoutProps<"/">) {
   const [user, cart, categories] = await Promise.all([getUser(), cartIds(), listCategories()]);
@@ -27,7 +29,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
     <>
       <GemDefs />
       <a href="#main" className="btn-main fixed top-2 left-2 z-50 -translate-y-20 focus:translate-y-0">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-page">
+      <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-30 border-b border-line bg-page">
         <div className="wrap flex h-14 items-center gap-2 lg:h-16">
           <Link href="/" className="mr-auto py-2 lg:mr-6"><Wordmark /></Link>
           <nav aria-label="Main" className="mr-auto hidden items-center gap-1 lg:flex">
@@ -35,11 +37,11 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
               <Link key={href} href={href} className="btn-quiet btn-sm">{label}</Link>
             ))}
           </nav>
-          <form action="/accounts" role="search" className="relative hidden lg:block">
+          <Form action="/accounts" role="search" className="relative hidden lg:block">
             <Search {...icon} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-mute" />
             <input name="q" type="search" aria-label="Search accounts" placeholder="Hero, skin or rank" className="field h-9 w-60 pl-10" />
-          </form>
-          <Link href="/accounts" aria-label="Search accounts" className="btn-quiet size-11 px-0 lg:hidden"><Search {...icon} /></Link>
+          </Form>
+          <Link href="/accounts" aria-label="Search accounts" className="header-search btn-quiet -mr-2 size-11 px-0 lg:hidden"><Search {...icon} /></Link>
           <Link href="/wishlist" className="btn-quiet btn-sm hidden lg:inline-flex"><Heart {...icon} />Saved</Link>
           <Link href="/cart" className="btn-quiet btn-sm hidden lg:inline-flex"><ShoppingCart {...icon} />Cart<Count n={cart.length} /></Link>
           <Link href={account} className="btn-side btn-sm hidden lg:inline-flex">{user ? "My orders" : "Sign in"}</Link>
@@ -64,6 +66,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
           ))}
         </div>
       </footer>
+      <Toaster />
       <TabBar items={[
         { href: "/", label: "Home", icon: <House {...icon} /> },
         { href: "/accounts", label: "Browse", icon: <Search {...icon} /> },

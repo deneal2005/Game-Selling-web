@@ -5,12 +5,12 @@ export const Head = ({ title, children }: { title: string; children?: ReactNode 
   <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-3"><h1 className="text-2xl lg:text-[28px]">{title}</h1>{children && <div className="flex flex-wrap items-center gap-2">{children}</div>}</div>
 );
 
-/** Table that scrolls sideways inside its card on small screens. A header starting with > is right aligned. */
+/** Table that scrolls sideways inside its card on small screens. A header starting with > is right aligned. A cell link with the class row-link makes the whole row clickable. */
 export function Table({ head, rows, empty = "Nothing here yet" }: { head: string[]; rows: { key: string; cells: ReactNode[] }[]; empty?: ReactNode }) {
   const right = head.map((h) => h.startsWith(">"));
   if (!rows.length) return <p className="card p-6 text-soft">{empty}</p>;
   return (
-    <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Table">
+    <div className="card overflow-auto lg:max-h-[calc(100vh-10rem)]" tabIndex={0} role="region" aria-label="Table">
       <table className="tbl">
         <thead><tr>{head.map((h, i) => <th key={i} scope="col" className={right[i] ? "text-right" : ""}>{h.replace(/^>/, "") || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.key}>{r.cells.map((c, i) => <td key={i} className={right[i] ? "text-right" : ""}>{c}</td>)}</tr>)}</tbody>
@@ -20,7 +20,7 @@ export function Table({ head, rows, empty = "Nothing here yet" }: { head: string
 }
 
 export const Stat = ({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) => (
-  <div className="card p-4 sm:p-5"><p className="text-sm text-soft">{label}</p><p className="mt-3 text-2xl leading-none font-medium sm:text-[28px]">{value}</p>{note && <p className="mt-3 text-[13px] leading-5 text-mute">{note}</p>}</div>
+  <div className="card p-4 sm:p-5"><p className="text-sm text-soft">{label}</p><p className="mt-2.5 text-2xl leading-none font-medium sm:text-[28px]">{value}</p>{note && <p className="mt-2.5 text-[13px] leading-5 text-mute">{note}</p>}</div>
 );
 
 export const Tabs = ({ base, param, value, options }: { base: string; param: string; value: string; options: { value: string; label: string; n?: number }[] }) => (

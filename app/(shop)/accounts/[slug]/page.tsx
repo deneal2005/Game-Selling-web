@@ -1,11 +1,13 @@
-import { Heart, ShoppingCart } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { and, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { CardGrid, STATUS_LABEL } from "@/components/account-card";
 import { JsonLd } from "@/components/json-ld";
 import { Mosaic, tierSummary, TierLegend } from "@/components/mosaic";
+import { Tray } from "@/components/tray";
 import { Remember } from "@/components/remember";
 import { getUser } from "@/lib/auth";
 import { cartIds } from "@/lib/cart";
@@ -14,7 +16,7 @@ import { db, wishlist } from "@/lib/db";
 import { emiPlan, rupees } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { SITE } from "@/lib/site";
-import { toggleCart, toggleWish } from "../../actions";
+import { BuyExtras } from "./buy-extras";
 import { Gallery } from "./gallery";
 import { SkinList } from "./skin-list";
 
@@ -62,18 +64,22 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[slug
       }} />
       <JsonLd data={{ "@type": "BreadcrumbList", itemListElement: [["Accounts", "/accounts"], [a.category, `/category/${a.categorySlug}`], [a.title, `/accounts/${a.slug}`]].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE.url + path })) }} />
       <nav aria-label="Breadcrumb" className="mb-4 flex min-w-0 gap-2 text-sm text-mute">
-        <Link href="/accounts" className="hover:text-ink">Accounts</Link><span aria-hidden="true">/</span>
+        <Link href="/accounts" transitionTypes={["back"]} className="flex items-center gap-1.5 hover:text-ink"><ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" className="lg:hidden" />Accounts</Link><span aria-hidden="true">/</span>
         <Link href={`/category/${a.categorySlug}`} className="hover:text-ink">{a.category}</Link>
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
         <div className="min-w-0 lg:row-span-2">
           {a.shots.length > 0
-            ? <Gallery shots={a.shots} title={a.title} />
+            ? <ViewTransition name={`art-${a.id}`} share="art" default="none"><div><Gallery shots={a.shots} title={a.title} /></div></ViewTransition>
             : <p className="card px-4 py-3 text-sm text-mute">No screenshots yet. <Link className="link" href="/contact">Ask us for some</Link> before you buy.</p>}
 
           <section className="mosaic-scope mt-6">
-            <div className="overflow-hidden rounded-xl border border-line bg-deep p-3 sm:p-5"><Mosaic tiers={a.tiers} total={a.totalSkins} aspect={a.shots.length ? 2.4 : 1.7} className="w-full" /></div>
+            <div className="overflow-hidden rounded-2xl border border-line bg-deep">
+              {a.shots.length
+                ? <Tray className="p-3 sm:p-5"><Mosaic tiers={a.tiers} total={a.totalSkins} aspect={2.2} setIn className="w-full" /></Tray>
+                : <ViewTransition name={`art-${a.id}`} share="art" default="none"><div><Tray className="p-3 sm:p-5"><Mosaic tiers={a.tiers} total={a.totalSkins} className="w-full" /></Tray></div></ViewTransition>}
+            </div>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6"><p className="text-sm text-mute">One stone per skin, bigger for Legend and Collector</p><TierLegend tiers={a.tiers} total={a.totalSkins} /></div>
           </section>
         </div>
@@ -84,14 +90,7 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[slug
           <p className="mt-5 text-[32px] leading-none font-medium">{rupees(a.price)}</p>
           <p className="mt-3 flex items-center gap-2 text-sm text-soft"><span className={`size-2 rounded-full ${open ? "bg-good" : "bg-mute"}`} aria-hidden="true" />{STATUS_LABEL[a.status]}</p>
           <div className="mt-6 hidden gap-3 lg:flex">{buy}</div>
-          <div className="mt-6 grid grid-cols-2 gap-3 lg:mt-3">
-            <form action={toggleCart}><input type="hidden" name="id" value={a.id} />
-              <button className="btn-side w-full" disabled={!open && !inCart}><ShoppingCart size={16} strokeWidth={1.5} aria-hidden="true" />{inCart ? "In cart" : "Add to cart"}<span className="sr-only">{inCart && ", press to remove"}</span></button>
-            </form>
-            <form action={toggleWish}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="from" value={`/accounts/${a.slug}`} />
-              <button className="btn-side w-full" aria-pressed={saved}><Heart size={16} strokeWidth={1.5} className={saved ? "fill-ink" : ""} aria-hidden="true" />{saved ? "Saved" : "Save"}</button>
-            </form>
-          </div>
+          <BuyExtras id={a.id} slug={a.slug} open={open} inCart={inCart} saved={saved} signedIn={!!user} />
           <div className="mt-6 border-t border-line pt-5 text-sm">
             <h2 className="text-sm text-mute" style={{ fontStretch: "100%" }}>Ways to pay</h2>
             <p className="mt-2 flex justify-between gap-4"><span className="text-soft">In full by UPI, card or net banking</span><span>{rupees(a.price)}</span></p>
@@ -117,10 +116,9 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[slug
         </div>
       </div>
 
-      {related.length > 0 && <section className="mt-16 lg:mt-24"><h2 className="mb-5 text-2xl">Similar accounts</h2><CardGrid items={related} emi={Boolean(settings.emiDelivery)} /></section>}
+      {related.length > 0 && <section className="mt-16 lg:mt-24"><h2 className="mb-5 text-2xl">Similar accounts</h2><CardGrid rail items={related} emi={Boolean(settings.emiDelivery)} /></section>}
 
-      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-4 border-t border-line bg-card px-4 py-3 lg:hidden"><span className="text-lg font-medium">{rupees(a.price)}</span>{buy}</div>
-      <div className="h-16 lg:hidden" />
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-line bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden" style={{ viewTransitionName: "tab-bar" }}><span className="leading-5"><span className="block text-lg font-medium">{rupees(a.price)}</span>{emiOn && <span className="block text-xs text-mute">or {rupees(emi.amounts.at(-1)!)} × {a.emiMonths}</span>}</span>{buy}</div>
     </div>
   );
 }

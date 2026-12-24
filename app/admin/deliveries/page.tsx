@@ -21,11 +21,11 @@ export default async function Deliveries() {
       <Head title="Delivery" />
       <h2 className="mb-3 text-lg">Waiting</h2>
       <Table head={["Order", "Stock ID", "Account", "Delivery", "Blocked by"]} empty="No deliveries waiting" rows={waiting.map(({ o, title, stockNo, creds, mode }) => ({ key: o.id + stockNo, cells: [
-        <Link key="o" href={`/admin/orders/${o.number}`} className="link whitespace-nowrap">{o.number}</Link>, <span key="s" className="whitespace-nowrap text-soft">{stockId(stockNo)}</span>, title, mode === "automatic" ? "Automatic" : "Manual",
+        <Link key="o" href={`/admin/orders/${o.number}`} className="row-link whitespace-nowrap">{o.number}</Link>, <span key="s" className="whitespace-nowrap text-soft">{stockId(stockNo)}</span>, title, mode === "automatic" ? "Automatic" : "Manual",
         !creds ? <span key="b" className="text-warn">Login missing</span> : !mayDeliver(o) ? "Installments due" : o.status === "awaiting_confirmation" ? "Order not confirmed" : "Ready to deliver",
       ] }))} />
       <h2 className="mt-10 mb-3 text-lg">Last 20 delivered</h2>
-      <Table head={["Order", "Customer", "Delivered"]} rows={sent.map((o) => ({ key: o.id, cells: [<Link key="o" href={`/admin/orders/${o.number}`} className="link whitespace-nowrap">{o.number}</Link>, o.contactName, <span key="d" className="text-soft">{dayTime(o.deliveredAt!)}</span>] }))} />
+      <Table head={["Order", "Customer", "Delivered"]} rows={sent.map((o) => ({ key: o.id, cells: [<Link key="o" href={`/admin/orders/${o.number}`} className="row-link whitespace-nowrap">{o.number}</Link>, o.contactName, <span key="d" className="text-soft">{dayTime(o.deliveredAt!)}</span>] }))} />
     </>
   );
 }

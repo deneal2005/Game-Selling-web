@@ -33,7 +33,7 @@ export function Reveal({ number }: { number: string }) {
           <p role="alert" className="mt-2 text-sm text-bad">{error}</p>
         </>
       ) : items.map((i) => (
-        <div key={i.title + i.login} className="mt-4">
+        <div key={i.title + i.login} className="unveil mt-4">
           <h3>{i.title}</h3>
           <dl className="mt-2"><Row label="Login" value={i.login} /><Row label="Password" value={i.password} /></dl>
           {i.extra && <p className="border-t border-line pt-3 whitespace-pre-line text-soft">{i.extra}</p>}

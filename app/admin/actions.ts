@@ -1,14 +1,16 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, ilike, isNull, or } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit } from "@/lib/audit";
-import { requireStaff } from "@/lib/auth";
+import { can, requireStaff } from "@/lib/auth";
 import { parseCsv } from "@/lib/csv";
-import { accountPrivate, accounts, categories, coupons, db, notifications, reviews, sessions, settings, users } from "@/lib/db";
+import { accountPrivate, accounts, categories, coupons, db, notifications, orders, reviews, sessions, settings, users } from "@/lib/db";
 import { attempt, phoneSchema, type FormState } from "@/lib/form";
+import { ORDER_STATUS } from "@/lib/labels";
+import { rupees } from "@/lib/money";
 import { notify } from "@/lib/notify";
 import { cancelOrder, confirmOrder, declineRefund, deliverOrder, openCredentials, refundOrder, ShopError } from "@/lib/orders";
 import { getSettings } from "@/lib/settings";
@@ -19,6 +21,29 @@ const done = (ok = "Saved"): FormState => (refresh(), { ok });
 const requireEmiPolicy = async () => {
   if (!(await getSettings()).emiDelivery) throw new ShopError("Choose when EMI buyers get the login in Settings before turning EMI on");
 };
+
+// ---- command palette
+
+export type Hit = { href: string; label: string; note: string; kind: "Order" | "Stock" | "Customer" };
+export async function findAnything(raw: string): Promise<Hit[]> {
+  const me = await requireStaff("orders");
+  const q = z.string().trim().min(2).max(80).safeParse(raw);
+  if (!q.success) return [];
+  const like = `%${q.data.replace(/[\\%_]/g, "\\$&")}%`;
+  const no = q.data.match(/^(?:stk-?)?0*(\d{1,9})$/i)?.[1];
+  const [o, s, c] = await Promise.all([
+    db.select().from(orders).where(or(ilike(orders.number, like), ilike(orders.contactName, like), ilike(orders.contactPhone, like))).orderBy(desc(orders.createdAt)).limit(5),
+    can(me.role, "admin")
+      ? db.select({ id: accounts.id, title: accounts.title, price: accounts.price, status: accounts.status, no: accountPrivate.stockNo }).from(accounts).innerJoin(accountPrivate, eq(accountPrivate.accountId, accounts.id)).where(or(ilike(accounts.searchText, like), no ? eq(accountPrivate.stockNo, Number(no)) : undefined)).orderBy(desc(accountPrivate.stockNo)).limit(6)
+      : [],
+    db.select({ name: users.name, email: users.email }).from(users).where(or(ilike(users.name, like), ilike(users.email, like))).limit(4),
+  ]);
+  return [
+    ...s.map((x): Hit => ({ kind: "Stock", href: `/admin/inventory/${x.id}`, label: x.title, note: `${stockId(x.no)}, ${rupees(x.price)}, ${x.status}` })),
+    ...o.map((x): Hit => ({ kind: "Order", href: `/admin/orders/${x.number}`, label: `${x.number}, ${x.contactName}`, note: ORDER_STATUS[x.status] })),
+    ...c.map((x): Hit => ({ kind: "Customer", href: `/admin/customers?q=${encodeURIComponent(x.email)}`, label: x.name, note: x.email })),
+  ];
+}
 
 // ---- stock
 
@@ -165,9 +190,9 @@ export async function updateCustomer(_: FormState, fd: FormData) {
   return attempt(async () => {
     const me = await requireStaff("admin");
     const id = uuid.parse(fd.get("id"));
-    const what = z.enum(["block", "unblock", "customer", "support", "admin"]).parse(fd.get("what"));
+    const what = z.enum(["block", "customer", "support", "admin"]).parse(fd.get("what"));
     if (id === me.id) throw new ShopError("You cannot change your own access");
-    const set = what === "block" ? { blockedAt: new Date() } : what === "unblock" ? { blockedAt: null } : { role: what };
+    const set = what === "block" ? { blockedAt: new Date() } : { role: what, blockedAt: null };
     const [user] = await db.update(users).set(set).where(eq(users.id, id)).returning({ email: users.email });
     await db.delete(sessions).where(eq(sessions.userId, id)); // new access starts with a fresh sign-in
     await audit(me.id, `user.${what}`, user?.email);
