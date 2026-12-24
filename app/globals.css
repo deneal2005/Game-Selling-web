@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-deep: #0d0e10;
+  --color-page: #121315;
+  --color-card: #17181b;
+  --color-raised: #212327;
+  --color-hover: #2a2c31;
+  --color-line: rgb(236 237 239 / 0.09);
+  --color-edge: rgb(236 237 239 / 0.2);
+  --color-ink: #ecedef;
+  --color-soft: #a8abb2;
+  --color-mute: #8a8d95;
+  --color-good: #4cc38a;
+  --color-bad: #f0696d;
+  --color-warn: #d9a441;
+
+  /* Rarity. These five are the only decorative colours in the shop, checked for colour blindness on the card surface. */
+  --color-legend: #c98f1a;
+  --color-collector: #d04a2b;
+  --color-epic: #d873b4;
+  --color-special: #2f6fce;
+  --color-elite: #2fa37c;
+  --color-other: #4b4e56;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { color-scheme: dark; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-page text-ink text-[15px] leading-6; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { @apply font-medium text-balance; }
+  h1, h2 { font-stretch: 116%; letter-spacing: -0.01em; }
+  button, summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  ::selection { background: rgb(236 237 239 / 0.22); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); width: 18px; height: 18px; flex: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .btn-main, .btn-side, .btn-quiet, .btn-bad { @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
+  .btn-main { @apply bg-ink text-deep hover:bg-white; }
+  .btn-side { @apply border border-line bg-raised text-ink hover:bg-hover; }
+  .btn-quiet { @apply text-soft hover:bg-raised hover:text-ink; }
+  .btn-bad { @apply border border-line bg-raised text-bad hover:bg-hover; }
+  .btn-sm { @apply h-9 px-3 text-sm; }
+  /* 16px text stops iOS from zooming into the field */
+  .field { @apply h-11 w-full rounded-lg border border-edge bg-deep px-3 text-base text-ink placeholder:text-mute sm:text-[15px]; }
+  textarea.field { @apply h-auto min-h-24 py-2.5; }
+  select.field { @apply pr-8; }
+  .card { @apply rounded-xl border border-line bg-card; }
+  .wrap { @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8; }
+  .link { @apply text-ink underline decoration-edge underline-offset-4 hover:decoration-ink; }
+  .prose-shop { @apply max-w-[68ch] text-soft; }
+  .prose-shop h2 { @apply mt-10 mb-3 text-xl text-ink; }
+  .prose-shop p { @apply mt-3; }
+  .prose-shop ul { @apply mt-3 list-disc space-y-2 pl-5; }
+  .tbl { @apply w-full text-left text-sm; }
+  .tbl th { @apply border-b border-line px-4 py-3 font-normal whitespace-nowrap text-mute; }
+  .tbl td { @apply border-b border-line px-4 py-3 align-middle; }
+  .tbl tbody tr:last-child td { @apply border-b-0; }
+  .tbl tbody tr { @apply transition-colors hover:bg-raised/50; }
+}
+
+/* Pointing at a tier in the legend dims every other tier in the mosaic it belongs to. */
+.mosaic-scope [data-tile] { transition: opacity 180ms var(--ease-out); }
+.mosaic-scope:has([data-pick="legend"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="legend"]),
+.mosaic-scope:has([data-pick="collector"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="collector"]),
+.mosaic-scope:has([data-pick="epic"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="epic"]),
+.mosaic-scope:has([data-pick="special"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="special"]),
+.mosaic-scope:has([data-pick="elite"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="elite"]),
+.mosaic-scope:has([data-pick="other"]:is(:hover, :focus-visible)) [data-tile]:not([data-tile="other"]) { opacity: 0.18; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.rise { animation: rise 420ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Motion. One curve, short for feedback, longer for things that travel. ---------- */
+
+/* Page changes: the old page leaves quickly, the new one settles in. */
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-up { from { transform: translateY(14px); } }
+@keyframes vt-side { from { transform: translateX(28px); } }
+@keyframes vt-side-back { from { transform: translateX(-28px); } }
+::view-transition-old(.page-out) { animation: vt-fade 120ms ease-in both reverse; }
+::view-transition-new(.page-in) { animation: vt-fade 240ms var(--ease-out) 80ms both, vt-up 420ms var(--ease-out) 80ms both; }
+::view-transition-new(.page-deeper) { animation: vt-fade 240ms var(--ease-out) 80ms both, vt-side 420ms var(--ease-out) 80ms both; }
+::view-transition-new(.page-back) { animation: vt-fade 240ms var(--ease-out) 80ms both, vt-side-back 420ms var(--ease-out) 80ms both; }
+/* Account art travels from the card to its page, cards slide to their new place after filtering. */
+::view-transition-group(.art) { animation-duration: 460ms; animation-timing-function: var(--ease-out); z-index: 2; }
+::view-transition-old(.art), ::view-transition-new(.art) { height: 100%; width: 100%; object-fit: contain; }
+::view-transition-group(.card-move) { animation-duration: 380ms; animation-timing-function: var(--ease-out); }
+::view-transition-new(.card-in) { animation: vt-fade 260ms var(--ease-out) 60ms both; }
+::view-transition-old(.card-out) { animation: vt-fade 120ms ease-in both reverse; }
+/* Bars stay put and stay on top while pages move under them. */
+::view-transition-group(site-header), ::view-transition-group(tab-bar), ::view-transition-group(admin-nav) { z-index: 10; animation-duration: 1ms; }
+::view-transition-old(site-header), ::view-transition-old(tab-bar), ::view-transition-old(admin-nav) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(tab-bar), ::view-transition-new(admin-nav) { animation: none; }
+
+/* Stones are set into the tray from the top left, rare ones land one by one. */
+@keyframes set-tray { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+@keyframes set-stone { from { opacity: 0; transform: scale(0.5) rotate(-20deg); } }
+.set-in { mask-image: linear-gradient(112deg, #000 34%, transparent 48%); mask-size: 300% 100%; animation: set-tray 1300ms cubic-bezier(0.5, 0, 0.3, 1) both; }
+.set-in use { transform-box: fill-box; transform-origin: center; animation: set-stone 520ms var(--ease-out) calc(120ms + var(--i) * 45ms) both; }
+
+/* A lamp over the tray. Overlay blending leaves the dark tray alone and only lights the stones. */
+.tray { position: relative; overflow: hidden; }
+.lamp {
+  position: absolute; inset: -60%; pointer-events: none; mix-blend-mode: overlay;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.25) 28%, transparent 52%);
+  transform: translate3d(calc(var(--lx, -22) * 1%), calc(var(--ly, -18) * 1%), 0);
+  transition: transform 700ms var(--ease-out);
+}
+@supports (animation-timeline: view()) {
+  @media (hover: none) {
+    /* On phones the lamp swings as you scroll. */
+    @keyframes swing { from { transform: translate3d(30%, 22%, 0); } to { transform: translate3d(-30%, -22%, 0); } }
+    .lamp { animation: swing linear both; animation-timeline: view(); }
+  }
+}
+.card-lamp { opacity: 0; transform: translate3d(-34%, -10%, 0); transition: opacity 240ms var(--ease-out), transform 900ms var(--ease-out); }
+@media (hover: hover) { .group:hover .card-lamp { opacity: 1; transform: translate3d(30%, 12%, 0); } }
+
+/* Counts up in step with the stones. The real number is in the markup for screen readers. */
+@property --n { syntax: "<integer>"; initial-value: 0; inherits: false; }
+@keyframes count { from { --n: 0; } }
+.count { --n: var(--to); counter-reset: n var(--n); animation: count 1300ms cubic-bezier(0.5, 0, 0.3, 1) both; }
+.count::after { content: counter(n); }
+
+/* Things below the fold rise as they scroll in, where the browser can do it off the main thread. */
+@supports (animation-timeline: view()) {
+  @keyframes reveal { from { opacity: 0; transform: translateY(24px); } }
+  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+}
+
+@keyframes pop { 40% { transform: scale(1.28); } }
+.pop { animation: pop 320ms var(--ease-out); }
+@keyframes travel { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.travel { animation: travel 900ms cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.draw { stroke-dasharray: 1; animation: draw 520ms cubic-bezier(0.5, 0, 0.3, 1) 260ms both; }
+@keyframes grow-bar { from { transform: scaleY(0); } }
+.grow-bar { transform-origin: bottom; animation: grow-bar 560ms var(--ease-out) calc(var(--i) * 12ms) both; }
+@keyframes unveil { from { opacity: 0; filter: blur(6px); } }
+.unveil { animation: unveil 420ms var(--ease-out) both; }
+
+/* Results fade back while a filter is on its way. */
+.results { transition: opacity 180ms var(--ease-out); }
+main:has([data-busy="true"]) .results { opacity: 0.45; }
+
+/* Bottom sheet on phones, ordinary sidebar from lg up. */
+@media (max-width: 1023px) {
+  .sheet { position: fixed; inset: auto 0 0; z-index: 50; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px 20px 0 0; border-top: 1px solid var(--color-edge); background: var(--color-card); transform: translateY(calc(100% + 1px)); visibility: hidden; transition: transform 420ms var(--ease-out), visibility 0s 420ms; }
+  .sheet[data-open="true"] { transform: translateY(var(--drag, 0px)); visibility: visible; transition: transform 420ms var(--ease-out), visibility 0s; }
+  .sheet[data-dragging="true"] { transition: none; }
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.6); opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease-out); }
+  .scrim[data-open="true"] { opacity: 1; pointer-events: auto; }
+  html:has(.sheet[data-open="true"]) { overflow: hidden; }
+}
+
+/* Swipeable shelf on phones, grid from sm up. */
+@media (max-width: 639px) {
+  .rail { display: flex; gap: 12px; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rail > * { flex: 0 0 74%; scroll-snap-align: start; }
+}
+.no-bar { scrollbar-width: none; }
+
+/* The marketplace has its own search bar on phones. */
+body:has(#filters) .header-search { visibility: hidden; }
+
+dialog { color: inherit; }
+dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+dialog[open] { animation: vt-fade 160ms var(--ease-out), vt-up 260ms var(--ease-out); }
+dialog[open]::backdrop { animation: vt-fade 200ms var(--ease-out); }
+
+/* Whole row is the link target in admin tables. Controls inside the row sit above it. */
+.tbl tr:has(.row-link) { position: relative; }
+.row-link::after { content: ""; position: absolute; inset: 0; }
+.tbl tr:has(.row-link) :is(form, .above) { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .set-in { mask-image: none; }
+}
+
+/* ---------- Admin, built for a desktop ---------- */
+.key { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border: 1px solid var(--color-line); border-radius: 5px; background: var(--color-raised); color: var(--color-mute); font-size: 11px; line-height: 1; }
+.admin .tbl th { position: sticky; top: 0; z-index: 2; background: var(--color-card); }
+@media (min-width: 1024px) {
+  .admin .tbl :is(th, td) { padding-block: 10px; }
+  .admin .btn-main, .admin .btn-side, .admin .btn-quiet, .admin .btn-bad { height: 36px; padding-inline: 12px; font-size: 14px; }
+  .admin .field { font-size: 14px; }
+  .admin .field:not(textarea) { height: 36px; }
+}
