@@ -20,6 +20,7 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  basePath: process.env.PREVIEW_PATH,
   images: { localPatterns: [{ pathname: "/img/**" }], formats: ["image/avif", "image/webp"] },
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },

@@ -2,6 +2,7 @@ import { Heart, House, Search, ShoppingCart, UserRound } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { GemDefs } from "@/components/mosaic";
+import { Preview } from "@/components/preview";
 import { Toaster } from "@/components/toast";
 import { TabBar } from "@/components/tab-bar";
 import { getUser } from "@/lib/auth";
@@ -27,6 +28,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
   const account = user ? "/dashboard" : "/login";
   return (
     <>
+      {process.env.PREVIEW_PATH && <Preview base={process.env.PREVIEW_PATH} />}
       <GemDefs />
       <a href="#main" className="btn-main fixed top-2 left-2 z-50 -translate-y-20 focus:translate-y-0">Skip to content</a>
       <header style={{ viewTransitionName: "site-header" }} className="sticky top-0 z-30 border-b border-line bg-page">

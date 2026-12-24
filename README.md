@@ -46,6 +46,16 @@ With `PAYMENTS_MOCK=1` checkout uses a fake gateway, so you can try the full flo
 6. **Daily job.** `GET /api/cron` with the header `Authorization: Bearer <CRON_SECRET>` sends EMI reminders and clears expired data. On Vercel `vercel.json` already schedules it. Elsewhere add it to cron.
 7. **Backups.** Run `scripts/backup.sh` every day, or turn on your database host's backups. Test a restore once.
 
+## Look-only preview on GitHub Pages
+
+GitHub Pages serves files and cannot run the shop, so `docs/` holds a copy to look at: sample accounts, no cart, sign-in, payment or admin. To turn it on, open the repository on GitHub, then Settings, Pages, pick "Deploy from a branch", `main` and `/docs`, and save. A private repository needs a paid GitHub plan for this, or has to be made public.
+
+Rebuild it after a design change, with `DATABASE_URL` pointing at a database that holds only sample accounts:
+
+```bash
+npm run preview -- https://deneal2005.github.io/Game-Selling-web
+```
+
 ## Before you take the first real payment
 
 - [ ] Check that Moonton's terms allow account transfer and resale. The shop cannot settle this for you
