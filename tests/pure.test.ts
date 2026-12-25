@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseCsv, toCsv } from "../lib/csv";
+import { moveArea, nameSpot, sizeArea } from "../lib/hide";
 import { addMonths, couponDiscount, emiPlan, marginPercent, priceForMargin, profit } from "../lib/money";
 import { relic, tierRows, topTier } from "../lib/tiers";
 
@@ -70,4 +71,19 @@ test("passwords verify and TOTP matches RFC 6238", async () => {
   assert.equal(checkTotp(secret, "081804", 0, 1_111_111_109_000), 37037036);
   assert.equal(checkTotp(secret, "287082", 1, 59_000), null, "a used code is refused");
   assert.equal(checkTotp(secret, "000000", 0, 59_000), null);
+});
+
+test("the box that hides a player covers the photo, name, ID and squad on real uploads", () => {
+  // width, height, then the left, top, right and bottom edge of that block in pixels, measured on four seller pictures and one plain screenshot
+  for (const [W, H, l, t, r, b] of [[1130, 1600, 178, 72, 405, 200], [1216, 1600, 207, 60, 420, 190], [1130, 1600, 183, 63, 405, 200], [1194, 1600, 200, 65, 402, 187], [1130, 523, 178, 72, 405, 200], [1216, 521, 207, 60, 420, 190]]) {
+    const a = nameSpot(W, H);
+    assert.ok(a.x * W <= l && a.y * H <= t && (a.x + a.w) * W >= r && (a.y + a.h) * H >= b, `${W}x${H}`);
+  }
+});
+
+test("a hidden area stays inside the picture", () => {
+  const a = { x: 0.8, y: 0.8, w: 0.2, h: 0.2 };
+  assert.deepEqual(moveArea(a, 1, -2), { ...a, y: 0 });
+  assert.ok(sizeArea(a, 5, 5).w <= 0.2 + 1e-9);
+  assert.ok(sizeArea(a, -5, -5).w > 0);
 });

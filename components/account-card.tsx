@@ -3,13 +3,13 @@ import type { Card } from "@/lib/catalog";
 import { emiPlan, rupees } from "@/lib/money";
 import Image from "next/image";
 import { relicSrc } from "@/lib/tiers";
-import { Art, artSrc, TierChip } from "./art";
+import { Art, artSrc, CARD_SIZES, TierChip } from "./art";
 import { CardLink } from "./card-link";
 
 export const STATUS_LABEL = { available: "Available", reserved: "On hold for another buyer", sold: "Sold", unavailable: "Unavailable" } as const;
 
 type Props = { a: Card; heart?: ReactNode; priority?: boolean; emi?: boolean; morph?: boolean };
-export const brief = (a: Card) => ({ id: a.id, slug: a.slug, title: a.title, src: artSrc(a), line: `${a.rank}, ${a.totalSkins} skins`, price: a.price });
+export const brief = (a: Card) => ({ id: a.id, slug: a.slug, title: a.title, src: artSrc(a), line: `${a.rank}, ${a.totalSkins} skins`, price: a.price, shape: a.cover && (a.wide ? 16 / 9 : 0.73) });
 /** With `morph` the art travels to the account page. An account may only do that once per page. */
 const Travel = ({ a, morph, children }: { a: Card; morph?: boolean; children: ReactNode }) => (morph ? <ViewTransition name={`art-${a.id}`} share="art" default="none">{children}</ViewTransition> : children);
 
@@ -17,7 +17,7 @@ export function AccountCard({ a, heart, priority, emi, morph }: Props) {
   return (
     <article className="group relative flex h-full flex-col transition-transform active:scale-[0.985]">
       <div className="art aspect-[4/5] rounded-2xl">
-        <Travel a={a} morph={morph}><Art a={a} priority={priority} sizes="(min-width:1280px) 300px, (min-width:640px) 45vw, 50vw" /></Travel>
+        <Travel a={a} morph={morph}><Art a={a} priority={priority} sizes={CARD_SIZES} /></Travel>
         {a.status !== "available" && <span className="absolute inset-0 grid place-items-center bg-deep/80 p-4 text-center text-sm">{STATUS_LABEL[a.status]}</span>}
         <div className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3"><TierChip tiers={a.tiers} /></div>
       </div>
@@ -36,7 +36,7 @@ export function AccountCard({ a, heart, priority, emi, morph }: Props) {
 export function Poster({ a, heart, morph }: Props) {
   return (
     <article className="poster art group rounded-3xl">
-      <Travel a={a} morph={morph}><Art a={a} sizes="(min-width:1024px) 520px, (min-width:640px) 48vw, 78vw" /></Travel>
+      <Travel a={a} morph={morph}><Art a={a} top sizes="(min-width:1024px) 520px, (min-width:640px) 48vw, 78vw" /></Travel>
       <div className="shade" />
       <div className="absolute top-4 left-4"><TierChip tiers={a.tiers} /></div>
       <div className="absolute inset-x-5 bottom-5">

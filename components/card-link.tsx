@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LinkPending } from "./link-pending";
 
-export type Brief = { id: string; slug: string; title: string; src: string; line: string; price: number };
+export type Brief = { id: string; slug: string; title: string; src: string; line: string; price: number; shape: number | null | "" };
 const opened = new Map<string, Brief>();
 /** What the card that was pressed already showed. The account page's skeleton starts from this instead of from grey boxes. */
 export const lastSeen = (slug: string) => opened.get(slug);

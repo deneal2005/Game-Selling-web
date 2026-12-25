@@ -8,7 +8,7 @@ import { ProfitFields } from "./profit-fields";
 import { StockPreview } from "./stock-preview";
 import { StoredLogin } from "./stored-login";
 
-type Existing = { a: typeof accounts.$inferSelect; p: Omit<typeof accountPrivate.$inferSelect, "credentialsEnc">; hasLogin: boolean; images: string[] };
+type Existing = { a: typeof accounts.$inferSelect; p: Omit<typeof accountPrivate.$inferSelect, "credentialsEnc">; hasLogin: boolean; images: { id: string; wide: boolean }[] };
 
 const Part = ({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) => (
   <section className="card p-4 sm:p-6"><h2 className="text-lg">{title}</h2>{note && <p className="mt-1 text-sm text-mute">{note}</p>}<div className="mt-5 grid gap-4 sm:grid-cols-2">{children}</div></section>

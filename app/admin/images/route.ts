@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   try {
     const { data, info } = await sharp(await req.arrayBuffer(), { limitInputPixels: 50_000_000 })
       .rotate()
-      .resize(1920, 1920, { fit: "inside", withoutEnlargement: true })
+      .resize(2400, 2400, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82 })
       .toBuffer({ resolveWithObject: true });
     const [row] = await db.insert(images).values({ data, width: info.width, height: info.height }).returning({ id: images.id });

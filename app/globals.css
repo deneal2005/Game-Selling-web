@@ -225,6 +225,8 @@ dialog[open]::backdrop { animation: vt-fade 200ms var(--ease-out); }
 .stage-glow { display: none; }
 .stage-buy { position: relative; margin-top: -84px; }
 .stage-shots { margin-inline: -16px; padding-top: 56px; }
+.shots { display: flex; aspect-ratio: var(--shape); overflow-x: auto; scroll-snap-type: x mandatory; background: var(--color-deep); }
+.shot-glow { object-fit: cover; filter: blur(28px) brightness(0.55) saturate(1.2); transform: scale(1.2); }
 .stage-shots + .stage-buy { margin-top: 24px; }
 @media (min-width: 640px) { .stage, .stage-shots { margin-inline: -24px; } }
 @media (min-width: 1024px) {
@@ -237,6 +239,7 @@ dialog[open]::backdrop { animation: vt-fade 200ms var(--ease-out); }
   .stage-buy, .stage-shots + .stage-buy { margin-top: 0; }
   .stage-buy { position: sticky; top: 104px; align-self: start; grid-column: 2; grid-row: 1 / span 2; }
   .stage-shots { margin: 0; padding: 0; }
+  .shots { width: 100%; max-height: clamp(560px, 80vh, 900px); border-radius: 28px; }
 }
 @media (max-width: 639px) { .tiers-rail > * { flex-basis: 46%; } }
 .auth-art { position: relative; overflow: hidden; }

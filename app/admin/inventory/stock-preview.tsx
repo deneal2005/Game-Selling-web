@@ -11,11 +11,12 @@ const split = (v: unknown) => String(v ?? "").split(/[\n,;]/).map((s) => s.trim(
 function read(form: HTMLFormElement) {
   const fd = new FormData(form);
   const n = (k: string) => Math.min(3000, Math.max(0, Math.floor(Number(fd.get(k)) || 0)));
+  const shots = [...form.querySelectorAll<HTMLInputElement>("input[name=image]")];
   const tiers = Object.fromEntries(TIERS.map((t) => [t.key, n(t.key)]));
   const card: Card = {
     id: "preview", slug: "preview", title: String(fd.get("title") || "Your title"), price: Number(fd.get("price")) || 0, totalSkins: n("totalSkins"), rank: String(fd.get("rank") || "Rank"),
     tiers, tags: [], status: "available", heroSkins: split(fd.get("heroSkins")), rareSkins: split(fd.get("rareSkins")), emiEnabled: fd.has("emiEnabled"), emiMonths: n("emiMonths") || 3, emiFeePercent: n("emiFeePercent"),
-    category: "", categorySlug: "", cover: (fd.get("image") as string) || null,
+    category: "", categorySlug: "", cover: (fd.get("image") as string) || null, wide: shots[0]?.dataset.wide === "true" ? shots.filter((x) => x.dataset.wide === "true").slice(0, 2).map((x) => x.value) : null,
   };
   return { card, cost: fd.get("cost") ? Number(fd.get("cost")) : null, tierSum: TIERS.reduce((s, t) => s + (tiers[t.key] ?? 0), 0) };
 }
