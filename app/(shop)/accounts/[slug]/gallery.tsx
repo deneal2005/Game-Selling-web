@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { shotSrc } from "@/components/art";
 
 type Shot = { id: string; width: number; height: number };
 const at = (el: HTMLElement) => Math.round(el.scrollLeft / el.clientWidth);
@@ -27,7 +28,7 @@ function Zoomable({ s, alt, near, setNear }: { s: Shot; alt: string; near: boole
   return (
     <div className={`no-bar flex h-full w-screen shrink-0 snap-center ${near ? "overflow-auto overscroll-contain" : "overflow-hidden"}`}>
       <button type="button" onClick={toggle} aria-label={near ? "Zoom out" : "Zoom in"} className={`m-auto shrink-0 ${near ? "cursor-zoom-out" : "cursor-zoom-in"}`} style={{ width: near ? `max(${fit} * 2, min(${fit} * 3, ${s.width}px))` : fit }}>
-        <Image src={`/img/${s.id}`} alt={alt} width={s.width} height={s.height} unoptimized loading="lazy" className="h-auto w-full" />
+        <Image src={shotSrc(s.id)} alt={alt} width={s.width} height={s.height} unoptimized loading="lazy" className="h-auto w-full" />
       </button>
     </div>
   );
@@ -50,8 +51,8 @@ export function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
         <div ref={strip} onScroll={(e) => setNow(at(e.currentTarget))} className="shots no-bar" style={{ "--shape": shape } as React.CSSProperties}>
           {shots.map((s, i) => (
             <button key={s.id} type="button" aria-label={`Open picture ${i + 1} full screen`} onClick={() => { full.current?.showModal(); jump(reel.current, i, "instant"); }} className="relative h-full w-full shrink-0 cursor-zoom-in snap-center overflow-hidden">
-              <Image src={`/img/${s.id}`} alt="" fill sizes="64px" className="shot-glow" />
-              <Image src={`/img/${s.id}`} alt={alt(i)} fill sizes={`(min-width:1024px) ${s.width > s.height ? 860 : 620}px, 100vw`} className="object-contain" preload={i === 0} fetchPriority={i === 0 ? "high" : undefined} />
+              <Image src={shotSrc(s.id)} alt="" fill sizes="64px" className="shot-glow" />
+              <Image src={shotSrc(s.id)} alt={alt(i)} fill sizes={`(min-width:1024px) ${s.width > s.height ? 860 : 620}px, 100vw`} className="object-contain" preload={i === 0} fetchPriority={i === 0 ? "high" : undefined} />
             </button>
           ))}
         </div>
@@ -61,7 +62,7 @@ export function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
         <div className="no-bar mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:px-6 lg:px-0">
           {shots.map((s, i) => (
             <button key={s.id} type="button" onClick={() => jump(strip.current, i)} aria-label={`Show picture ${i + 1}`} aria-current={i === now} style={{ aspectRatio: `${s.width} / ${s.height}` }} className={`relative h-16 shrink-0 lg:h-20 overflow-hidden rounded-lg border-2 transition-[opacity,border-color] ${i === now ? "border-gold" : "border-transparent opacity-55 hover:opacity-100"}`}>
-              <Image src={`/img/${s.id}`} alt="" fill sizes="180px" className="object-cover" />
+              <Image src={shotSrc(s.id)} alt="" fill sizes="180px" className="object-cover" />
             </button>
           ))}
         </div>
