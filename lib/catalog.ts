@@ -11,11 +11,14 @@ import { TIERS, type TierKey } from "./tiers";
  * which is where the stock number, owner, cost and login details live.
  */
 const cover = sql<string | null>`(select i.id from ${images} i where i.account_id = ${accounts.id} order by i.position limit 1)`;
+/** When the first picture is a wide screenshot, the first two wide ones. A card stacks them, because one alone would lose its sides. */
+const wide = sql<string[] | null>`(select case when (array_agg(i.width > i.height order by i.position))[1]
+  then to_json((array_agg(i.id order by i.position) filter (where i.width > i.height))[1:2]) end from ${images} i where i.account_id = ${accounts.id})`;
 const card = {
   id: accounts.id, slug: accounts.slug, title: accounts.title, price: accounts.price, totalSkins: accounts.totalSkins,
   rank: accounts.rank, tiers: accounts.tiers, tags: accounts.tags, status: accounts.status, heroSkins: accounts.heroSkins,
   rareSkins: accounts.rareSkins, emiEnabled: accounts.emiEnabled, emiMonths: accounts.emiMonths, emiFeePercent: accounts.emiFeePercent,
-  category: categories.name, categorySlug: categories.slug, cover,
+  category: categories.name, categorySlug: categories.slug, cover, wide,
 };
 const cards = () => db.select(card).from(accounts).innerJoin(categories, eq(categories.id, accounts.categoryId)).$dynamic();
 export type Card = Awaited<ReturnType<typeof cards>>[number];

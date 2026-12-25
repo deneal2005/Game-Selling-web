@@ -1,12 +1,23 @@
 import Image from "next/image";
 import { relic, TIERS, tierRows, tierSummary, topTier, type TierCounts } from "@/lib/tiers";
 
-type Shown = { slug: string; title: string; cover?: string | null; tiers: TierCounts };
+export const CARD_SIZES = "(min-width:1280px) 300px, (min-width:640px) 45vw, 50vw";
+type Shown = { slug: string; title: string; cover?: string | null; wide?: string[] | null; tiers: TierCounts };
 export const artSrc = (a: Shown) => (a.cover ? `/img/${a.cover}` : relic(a));
 
+/** Wide screenshots, whole and stacked, over a soft copy of the first one. */
+const Stack = ({ ids, title, sizes, priority, top }: { ids: string[]; title: string; sizes: string; priority?: boolean; top?: boolean }) => (
+  <div className="absolute inset-0 overflow-hidden bg-deep">
+    <Image src={`/img/${ids[0]}`} alt="" fill sizes="64px" className="shot-glow" />
+    <div className={`absolute inset-0 flex flex-col gap-1 ${top ? "" : "justify-center"}`}>
+      {ids.map((id, i) => <span key={id} className="relative block aspect-video"><Image src={`/img/${id}`} alt={i ? "" : `Screenshot of ${title}`} fill sizes={sizes} preload={priority && !i} className="object-cover" /></span>)}
+    </div>
+  </div>
+);
+
 /** A screenshot if there is one, otherwise the relic for the account. Fills its box. */
-export const Art = ({ a, sizes, priority, className = "" }: { a: Shown; sizes: string; priority?: boolean; className?: string }) => (
-  <Image src={artSrc(a)} alt={a.cover ? `Screenshot of ${a.title}` : ""} fill sizes={sizes} priority={priority} className={`object-cover ${className}`} />
+export const Art = ({ a, sizes, priority, top, className = "" }: { a: Shown; sizes: string; priority?: boolean; top?: boolean; className?: string }) => a.wide ? <Stack ids={a.wide} title={a.title} sizes={sizes} priority={priority} top={top} /> : (
+  <Image src={artSrc(a)} alt={a.cover ? `Screenshot of ${a.title}` : ""} fill sizes={sizes} preload={priority} className={`object-cover ${a.cover ? "object-top" : ""} ${className}`} />
 );
 
 export const Stone = ({ tier, className = "size-2" }: { tier: string; className?: string }) => <span aria-hidden="true" className={`shrink-0 rotate-45 rounded-[2px] ${className}`} style={{ background: `var(--color-${tier})` }} />;

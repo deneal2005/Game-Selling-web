@@ -50,6 +50,12 @@ With `PAYMENTS_MOCK=1` checkout uses a fake gateway, so you can try the full flo
 
 An account without screenshots shows a crystal weapon. Its colour is the tier the account is known for, which is the rarest tier with three skins or more in it. The weapon is picked from the page address, so an account always keeps the same one. `lib/tiers.ts` has both rules. Uploaded screenshots always replace the artwork.
 
+### Pictures from sellers
+
+Tall collages (about 3:4) and wide screenshots (16:9 and wider) both work, up to 20 per account. The first one is the cover. When the cover is wide, cards stack the first two wide pictures so nothing is cut off at the sides. On the account page the frame takes the shape of the tallest picture, and a tap opens it full screen and zooms in.
+
+Before a picture is uploaded, the admin sees it with a box over the spot where the game shows the player's photo, name, ID and squad. The box can be moved, resized or removed, and more can be added. What is under a box is wiped in the browser, so the original is never sent or stored. `lib/hide.ts` has the position rules and the drawing code.
+
 All of it is original and lives in `public/art`. It was made with the Python scripts in `scripts/art`, which need `pip install bpy pillow numpy scipy`:
 
 ```bash
