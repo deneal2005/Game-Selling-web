@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import Image from "next/image";
 import { STATUS_LABEL } from "@/components/account-card";
-import { Art, artSrc, TierChip, TierSplit } from "@/components/art";
+import { Art, artSrc, shotSrc, TierChip, TierSplit } from "@/components/art";
 import { CardGrid } from "@/components/card-grid";
 import { JsonLd } from "@/components/json-ld";
 import { Remember } from "@/components/remember";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/accounts/[slug]">
     title: a.title,
     description,
     alternates: { canonical: `/accounts/${a.slug}` },
-    openGraph: { title: a.title, description, images: a.shots[0] ? [{ url: `/img/${a.shots[0].id}`, width: a.shots[0].width, height: a.shots[0].height }] : [{ url: artSrc(a), width: 800, height: 1000 }] },
+    openGraph: { title: a.title, description, images: a.shots[0] ? [{ url: shotSrc(a.shots[0].id), width: a.shots[0].width, height: a.shots[0].height }] : [{ url: artSrc(a), width: 800, height: 1000 }] },
   };
 }
 
@@ -56,7 +56,7 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[slug
       <JsonLd data={{
         "@type": "Product", name: a.title, url, category: a.category,
         description: a.description || tierSummary(a.tiers, a.totalSkins),
-        ...(a.shots.length ? { image: a.shots.map((s) => `${SITE.url}/img/${s.id}`) } : {}),
+        ...(a.shots.length ? { image: a.shots.map((s) => `${SITE.url}/img/${s.id}.webp`) } : {}),
         additionalProperty: [["Rank", a.rank], ["Total skins", a.totalSkins], ["Heroes", a.heroCount], ["Account level", a.accountLevel]].filter(([, v]) => v).map(([name, value]) => ({ "@type": "PropertyValue", name, value })),
         offers: { "@type": "Offer", url, price: a.price, priceCurrency: "INR", availability: `https://schema.org/${open ? "InStock" : "SoldOut"}`, seller: { "@type": "Organization", name: SITE.name } },
       }} />

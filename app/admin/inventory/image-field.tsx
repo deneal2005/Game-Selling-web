@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, ImagePlus, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { shotSrc } from "@/components/art";
 import { HideDialog } from "./hide-dialog";
 
 export function ImageField({ initial }: { initial: { id: string; wide: boolean }[] }) {
@@ -40,7 +41,7 @@ export function ImageField({ initial }: { initial: { id: string; wide: boolean }
           {shots.map(({ id, wide }, i) => (
             <li key={id} className="overflow-hidden rounded-lg border border-line bg-deep">
               <input type="hidden" name="image" value={id} data-wide={wide} />
-              <div className="relative aspect-[3/4]"><Image src={`/img/${id}`} alt={`Picture ${i + 1}`} fill sizes="220px" className="object-contain" />{i === 0 && <span className="absolute bottom-1 left-1 rounded bg-deep px-1.5 text-xs">Cover</span>}</div>
+              <div className="relative aspect-[3/4]"><Image src={shotSrc(id)} alt={`Picture ${i + 1}`} fill sizes="220px" className="object-contain" />{i === 0 && <span className="absolute bottom-1 left-1 rounded bg-deep px-1.5 text-xs">Cover</span>}</div>
               <div className="flex justify-between p-1">
                 <button type="button" className={mini} disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move picture ${i + 1} left`}><ArrowLeft size={16} strokeWidth={1.5} /></button>
                 <button type="button" className={mini} onClick={() => setShots(shots.filter((x) => x.id !== id))} aria-label={`Remove picture ${i + 1}`}><X size={16} strokeWidth={1.5} /></button>

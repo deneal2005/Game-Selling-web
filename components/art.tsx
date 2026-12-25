@@ -3,14 +3,15 @@ import { relic, TIERS, tierRows, tierSummary, topTier, type TierCounts } from "@
 
 export const CARD_SIZES = "(min-width:1280px) 300px, (min-width:640px) 45vw, 50vw";
 type Shown = { slug: string; title: string; cover?: string | null; wide?: string[] | null; tiers: TierCounts };
-export const artSrc = (a: Shown) => (a.cover ? `/img/${a.cover}` : relic(a));
+export const shotSrc = (id: string) => `${process.env.BASE ?? ""}/img/${id}.webp`;
+export const artSrc = (a: Shown) => (a.cover ? shotSrc(a.cover) : relic(a));
 
 /** Wide screenshots, whole and stacked, over a soft copy of the first one. */
 const Stack = ({ ids, title, sizes, priority, top }: { ids: string[]; title: string; sizes: string; priority?: boolean; top?: boolean }) => (
   <div className="absolute inset-0 overflow-hidden bg-deep">
-    <Image src={`/img/${ids[0]}`} alt="" fill sizes="64px" className="shot-glow" />
+    <Image src={shotSrc(ids[0])} alt="" fill sizes="64px" className="shot-glow" />
     <div className={`absolute inset-0 flex flex-col gap-1 ${top ? "" : "justify-center"}`}>
-      {ids.map((id, i) => <span key={id} className="relative block aspect-video"><Image src={`/img/${id}`} alt={i ? "" : `Screenshot of ${title}`} fill sizes={sizes} preload={priority && !i} className="object-cover" /></span>)}
+      {ids.map((id, i) => <span key={id} className="relative block aspect-video"><Image src={shotSrc(id)} alt={i ? "" : `Screenshot of ${title}`} fill sizes={sizes} preload={priority && !i} className="object-cover" /></span>)}
     </div>
   </div>
 );
